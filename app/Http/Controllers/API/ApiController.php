@@ -256,9 +256,11 @@ class ApiController extends Controller
                             'token' => $token,
                             'token_fcm' => $dataTokenFcm,
                         ]);
-                        $dataKurir = User::with(['Kantin' => function ($query) {
-                            $query->select('id_kantin', 'status');
-                        }])->where('email', $dataEmail)->first();
+                        $dataKurir = User::with([
+                            'Kantin' => function ($query) {
+                                $query->select('id_kantin', 'status');
+                            }
+                        ])->where('email', $dataEmail)->first();
                         return $this->sendMassage($dataKurir, 200, true);
                     }
                     return $this->sendMassage('Password salah', 400, false);
@@ -753,7 +755,7 @@ class ApiController extends Controller
                     $kodeIdKantin = $statusKonfirm->id_kantin;
                     $kodeMenu = $statusKonfirm->kode_menu;
                     $status = $statusKonfirm->status_konfirm;
-                  
+
                     if ($status == "memasak" && $kodeIdKantin == $kantin) {
                         $konfirm_status = "selesai";
                         DetailTransaksi::where('kode_menu', $kodeMenu)->where('kode_tr', $kodeTransaksi)->update([
@@ -793,7 +795,7 @@ class ApiController extends Controller
                     'status_konfirm' => '3',
                     'status_pengiriman' => 'terima'
                 ]);
-                $dataTransaksi = Transaksi::where('kode_tr' , $kodeTransaksi)->with('detail_transaksi' , 'detail_transaksi.menu.kantin')->first();
+                $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)->with('detail_transaksi', 'detail_transaksi.menu.kantin')->first();
                 foreach ($dataTransaksi->detail_transaksi as $key => $value) {
                     # code...
                     $currentCanteen = $value->menu->kantin;
@@ -804,7 +806,7 @@ class ApiController extends Controller
             return $validatePesanan;
             // return $this->sendMassage('status konfirm = 3, status pesanan = 3, status pengiriman = terima', 400, true);
         }
-    }   
+    }
 
     public function editCustomer(Request $request)
     {
@@ -818,6 +820,8 @@ class ApiController extends Controller
             $email = $request->input('email');
             $no_telepon = $request->input('no_telepon');
             $alamat = $request->input('alamat');
+            // $longitude = $request->input('$longitude');
+            // $latitude = $request->input('$latitude');
 
             if (!empty($nama)) {
                 $user->nama = $nama;
@@ -834,6 +838,11 @@ class ApiController extends Controller
             if (!empty($alamat)) {
                 $user->alamat = $alamat;
             }
+
+            // if (!empty($longitude) && !empty($latitude)) {
+            //     $user->longitude = $longitude;
+            //     $user->latitude = $latitude;
+            // }
 
             // Simpan hanya jika ada perubahan nilai
             if ($user->isDirty()) {
@@ -1016,9 +1025,11 @@ class ApiController extends Controller
     {
         $token = $request->bearerToken();
 
-        $kantin = User::with(['Kantin' => function ($query) {
-            $query->select('id_kantin', 'status');
-        }])->where('token', $token)->first();
+        $kantin = User::with([
+            'Kantin' => function ($query) {
+                $query->select('id_kantin', 'status');
+            }
+        ])->where('token', $token)->first();
 
         $dataIdKantin = $kantin->kantin->id_kantin;
 
@@ -1067,7 +1078,8 @@ class ApiController extends Controller
                     ->sum('total_biaya_kurir');
                 return response()->json([
                     'data' => [
-                        'month' => (int) $pendapatanBulanIni, 'today' => (int) $pendapatanHariIni
+                        'month' => (int) $pendapatanBulanIni,
+                        'today' => (int) $pendapatanHariIni
                     ],
                     'status' => true,
                     'message' => 'success fetch data'

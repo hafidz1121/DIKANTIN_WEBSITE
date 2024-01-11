@@ -484,9 +484,9 @@
                             html += `<div class="col-md-3 mt-2 pb-2">
                                         <div id="menu_luar" class="bungkus-menu bg-second bg-white" style="cursor: pointer; border-radius: 10px;" data-nama="${item.nama}" data-harga="${item.harga}" data-id="${item.id_menu}" onclick="showCart(this)">
                                                 <img src="public/${item.foto}" alt="" class="justify-content-center align-items-center mx-auto d-block p-2 img-fluid" style="object-fit: cover; width: 100%; height: 100px;">
-                                                <p class="m-0 text-center text-primary fw-bold" id="harga_menu">Rp ${item.harga}</p>
-                                                <p class="m-0 text-center" id="nama_menu" onclick="namamakanan(this.value)"> ${item.nama}</p>
-                                                <p class="text-primary fw-bold m-0 text-center" id="id_kantin"><small> <i>Kantin ${item.id_kantin} </i></small></p>
+                                                <p class="card-title text-primary fw-bold" id="harga_menu" style="margin-left: 10px; padding-left: 10px;">Rp ${item.harga}</p>
+                                                <p class="card-title" id="nama_menu" onclick="namamakanan(this.value)" style="margin-left: 10px; padding-left: 10px; margin-right: 10px; padding-right: 10px; word-break: break-all"> ${item.nama}</p>
+                                                <p class="text-primary fw-bold card-title" id="id_kantin" style="margin-left: 10px; padding-left: 10px; margin-bottom: 10px; padding-bottom: 10px;"><small> <i>Kantin ${item.id_kantin} </i></small></p>
                                         </div>
                                     </div>`;
                         });
