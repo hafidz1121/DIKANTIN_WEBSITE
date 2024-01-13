@@ -820,8 +820,8 @@ class ApiController extends Controller
             $email = $request->input('email');
             $no_telepon = $request->input('no_telepon');
             $alamat = $request->input('alamat');
-            // $longitude = $request->input('$longitude');
-            // $latitude = $request->input('$latitude');
+            $longitude = $request->input('longitude');
+            $latitude = $request->input('latitude');
 
             if (!empty($nama)) {
                 $user->nama = $nama;
@@ -839,10 +839,10 @@ class ApiController extends Controller
                 $user->alamat = $alamat;
             }
 
-            // if (!empty($longitude) && !empty($latitude)) {
-            //     $user->longitude = $longitude;
-            //     $user->latitude = $latitude;
-            // }
+            if (!empty($longitude) && !empty($latitude)) {
+                $user->longitude = $longitude;
+                $user->latitude = $latitude;
+            }
 
             // Simpan hanya jika ada perubahan nilai
             if ($user->isDirty()) {
