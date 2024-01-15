@@ -839,8 +839,11 @@ class ApiController extends Controller
                 $user->alamat = $alamat;
             }
 
-            if (!empty($longitude) && !empty($latitude)) {
+            if (!empty($longitude)) {
                 $user->longitude = $longitude;
+            }
+
+            if (!empty($latitude)) {
                 $user->latitude = $latitude;
             }
 

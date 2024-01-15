@@ -29,7 +29,7 @@ Route::prefix('validate')->group(function () {
     Route::post('/getTokenCustomer', [ApiController::class, 'getTokenCustomer']);
     Route::post('/register', [ApiController::class, 'registerUser']);
     Route::post('/forgotPassword', [ApiAuth::class, 'forgotPassword']);
-    Route::post('/customerAccount', [ApiTransaction::class, 'editCustomer']);
+    // Route::post('/customerAccount', [ApiTransaction::class, 'editCustomer']);
     Route::post('/verifKode', [ApiAuth::class, 'verifKode']);
     Route::post('/confirmPassword', [ApiAuth::class, 'verifPasswordNew']);
     Route::get('/verified/{id}', [ApiController::class, 'verified'])->name('verifiedEmail');
