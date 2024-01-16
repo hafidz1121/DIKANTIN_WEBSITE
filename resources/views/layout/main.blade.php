@@ -118,6 +118,9 @@
                                         <a href="/menuAll" class="text-white fw-semibold">Menu</a>
                                     </li>
                                     <li>
+                                        <a href="/gedungAll" class="text-white fw-semibold">Gedung</a>
+                                    </li>
+                                    <li>
                                         <a href="/kantin" class="text-white fw-semibold">Kantin</a>
                                     </li>
                                     <li>

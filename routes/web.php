@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthLoginController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GedungCotroller;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\KeuanganController;
@@ -157,6 +158,12 @@ Route::get('/kurirr', [LaporanKurirController::class, 'index']);
 Route::post('/kurirr/export', [LaporanKurirController::class, 'export'])->name('kurir-excel');
 
 Route::get('/cekOnkirKurir/cetak/{tglMulai}/{tglSelesai}', [LaporanKurirController::class, 'cekOnkirKurir']);
+
+Route::get('/gedungAll', [GedungCotroller::class, 'index']);
+Route::post('/tambah_gedung', [GedungCotroller::class, 'tambah_gedung'])->name('barang.tambahbarang');
+Route::delete('/hapusgedung/{id}', [GedungCotroller::class, 'hapusgedung'])->name('hapusgedung.destroy');
+Route::get('/gedung/{id}/edit', [GedungCotroller::class, 'edit']);
+Route::put("/gedung/{id}", [GedungCotroller::class, "update"]);
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Auth::routes();
