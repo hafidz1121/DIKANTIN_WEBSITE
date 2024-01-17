@@ -25,6 +25,8 @@ class Customer extends Model
         'remember_token',
         'created_at',
         'updated_at',
+        'gedung_id',
+        'keterangan'
     ];
 
     /**

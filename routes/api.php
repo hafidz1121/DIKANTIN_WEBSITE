@@ -6,6 +6,8 @@ use App\Http\Controllers\API\ApiDikantinOld;
 use App\Http\Controllers\API\ApiMenuController;
 
 use App\Http\Controllers\API\ApiTransaction;
+
+
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Middleware\ApiKeyMiddleware;
@@ -142,6 +144,10 @@ Route::post("/auth/kantin/sign", [KantinController::class, "login"]);
 Route::put("/kantin/fcmtoken", [KantinController::class, "updateFcmToken"]);
 
 Route::get("/kurir/pendapatan", [ApiController::class, "getPendapatanKurir"]);
+Route::get('/units' , [ApiController::class , 'getAllGedung']);
+Route::put("/user/keterangan" , [ApiController::class , 'updateUserKeterangan']);
+Route::put("/user/unit" , [ApiController::class , 'updateUserGedung']);
+
 
 
 // Route::post('/customerAccount/{id_customer}', [ApiTransaction::class, 'editCustomer']);
