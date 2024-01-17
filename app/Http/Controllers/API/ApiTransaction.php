@@ -326,8 +326,37 @@ class ApiTransaction extends Controller
             ->get();
 
         if (sizeof($transaksi) != 0) {
+
+            $result = [];
+
+            foreach ($transaksi as $key => $value) {
+                $status_konfirm = $value['status_konfirm'];
+                $status_pesanan = $value['status_pesanan'];
+                $status_pengiriman = $value['status_pengiriman'];
+                $kode_tr = $value['kode_tr'];
+
+                $status = null;
+
+                if ($status_konfirm == null && $status_pesanan == null && $status_pengiriman == null) {
+
+                    $selectMemasak = Transaksi::select('detail_transaksi.status_konfirm')
+                        ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+                        ->where('detail_transaksi.status_konfirm', 'memasak')
+                        ->where('id_customer', $idCustomer)
+                        ->where('transaksi.kode_tr', $kode_tr)
+                        ->where('transaksi.status_pengiriman', null)
+                        ->first();
+
+                }
+
+                $temp = [
+                    'transaksi' => $value,
+                ];
+
+                $result[] = $temp;
+            }
             // return $idCustomer;
-            return $this->sendMassage($transaksi, 200, true);
+            return $this->sendMassage($result, 200, true);
         } else {
             return $this->sendMassage([], 200, true);
         }
