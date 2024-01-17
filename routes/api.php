@@ -39,7 +39,6 @@ Route::prefix('validate')->group(function () {
     Route::post('/imageProfile', [ApiController::class, 'profileImage']);
     Route::get('/profileShow', [ApiController::class, 'tampilCustomer']);
 
-    // Kurir
     Route::post('/loginKurir', [ApiController::class, 'loginKurir']);
     Route::post('/getTokenKurir', [ApiController::class, 'getTokenKurir']);
     Route::post('/kurirProfile', [ApiController::class, 'kurirImage']);
