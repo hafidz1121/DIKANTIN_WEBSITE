@@ -82,6 +82,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/detail_tr/{id}', [TransaksiController::class, 'detail_tr']);
     Route::get('/detail_trr/{id}', [TransaksiController::class, 'detail_trr']);
     Route::delete('/transaksi/{id}', [TransaksiController::class, 'destroy']);
+    Route::post('onlineTanpaKurirPay' , [TransaksiController::class , 'bayarOnlineTanpaKurir'])->name('online_tanpakurir.pay');
 
 
 
