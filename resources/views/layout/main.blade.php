@@ -224,18 +224,39 @@
                                 <span> Kasir </span>
                             </a>
                         </li>
-                        <li class="side-nav-item text-white">
-                            <a href="{{ route('online') }}" class="side-nav-link text-white fw-bold">
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#transaksi" aria-expanded="false"
+                                aria-controls="transaksi" class="side-nav-link text-white fw-bold">
                                 <i class="fa-solid fa-cart-shopping"></i>
-                                <span> Data Transaksi Online </span>
+                                <span>Data Transaksi</span>
+                                <span class="menu-arrow"></span>
                             </a>
+                            <div class="collapse" id="transaksi">
+                                <ul class="side-nav-second-level text-white">
+                                    <li>
+                                        <a href="{{ route('online') }}" class="side-nav-link text-white fw-bold">
+                                     
+                                            <span> Data Transaksi Online </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ route('online_tanpakurir') }}" class="side-nav-link text-white fw-bold">
+                                       
+                                            <span> Transaksi Online Tanpa kurir</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ route('riwayat') }}" class="side-nav-link text-white fw-bold">
+                                     
+                                            <span> Data Transaksi Offline</span>
+                                        </a>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </li>
-                        <li class="side-nav-item text-white">
-                            <a href="{{ route('riwayat') }}" class="side-nav-link text-white fw-bold">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                                <span> Data Transaksi </span>
-                            </a>
-                        </li>
+                   
+                 
 
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarEcommerce" aria-expanded="false"

@@ -35,6 +35,20 @@
                 </div>
 
             </div>
+            <div class="col-md-4 mt-3 menu-atas">
+                <div
+                    class="p-3 bg-white shadow-sm d-flex justify-content-start gap-3 align-items-center dashboard-warna2 c-menu">
+                    <i class="fas fa-solid fa-cart-shopping fs-2 primary-text border  secondary-bg p-3 bg-white"
+                        style="color: #D1D44F; border-radius:15px;"></i>
+                    <div>
+                        {{-- <h3 class="fs-2">12</h3> --}}
+                        {{-- <h3 class="fs-2">{{ \App\Models\Detail_penjualan::getTotalMenuByTanggal('2023-04-06') }}</h3> --}}
+                        <h3 class="fs-2">{{ number_format($saldoQris) }}</h3>
+                        <p class="fs-5">Total Saldo Qris Hari Ini</p>
+                    </div>
+                </div>
+
+            </div>
 
             <div class="col-md-4 mt-3 menu-atas">
                 <div

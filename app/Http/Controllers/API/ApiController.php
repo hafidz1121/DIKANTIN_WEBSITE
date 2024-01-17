@@ -824,6 +824,10 @@ class ApiController extends Controller
             $latitude = $request->input('latitude');
             $keterangan = $request->input('keterangan');
 
+            if (!empty($keterangan)) {
+                $user->keterangan = $keterangan;
+            }
+
             if (!empty($nama)) {
                 $user->nama = $nama;
             }

@@ -292,6 +292,9 @@ foreach ($kantin as $key) {
         $pendapatan_seluruh = $sumTotal - $sumTotalPokok;
         $komisi_jti = $pendapatan_seluruh * (45 / 100);
         $komisi_dwp = $pendapatan_seluruh * (55 / 100);      
+
+
+        $saldoQris = Transaksi::where('status_pesanan' , '<>' , null)->where('status_konfirm' , '<>' , null)->where('model_pembayaran' , 'qris')->whereDate('created_at' , Carbon::now())->sum('total_harga');
      
         // dd($sumTotal);
 
@@ -305,7 +308,7 @@ foreach ($kantin as $key) {
             'komisi_dwp' => $komisi_dwp,
             'Total_ongkir' => $Total_ongkir,
             'pendapatan_kantin' => $pendapatan_kantin,
-
+            'saldoQris' => $saldoQris,
             // 'kantin1' => $pendapatan_kantin1,
             // 'kantin2' => $pendapatan_kantin2,
             // 'kantin3' => $pendapatan_kantin3,
@@ -320,4 +323,8 @@ foreach ($kantin as $key) {
 
         ]);
     }
+
+
+
+
 }
