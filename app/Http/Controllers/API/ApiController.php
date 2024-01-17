@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Middleware\ApiKeyMiddleware;
-
+use App\Models\Gedung;
 use App\Service\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -1092,4 +1092,62 @@ class ApiController extends Controller
         }
         return $this->sendMassage("unauthenticated", 401, false);
     }
+
+
+    public function getAllGedung()
+    {
+        $gedungs = Gedung::all();
+        return response()->json([
+            'data' => $gedungs,
+            'status' => true,
+            'message' => 'success fetch data'
+        ], 200);
+    }
+
+
+    public function updateUserGedung(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id_user' => 'required',
+            'id_gedung' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return $this->sendMassage($validator->errors()->first(), 400, false);
+        }
+        $data = $request->all();
+        $customer = Customer::where('id_customer', $data['id_user'])->first();
+        if (isset($customer)) {
+            $customer->gedung_id = $data['id_gedung'];
+            $customer->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'succes update data gedung',
+            ], 200);
+        }
+        return $this->sendMassage('unauthenticated', 401, false);
+    }
+
+    public function updateUserKeterangan(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id_user' => 'required',
+            'keterangan' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return $this->sendMassage($validator->errors()->first(), 400, false);
+        }
+        $data = $request->all();
+        $customer = Customer::where('id_customer', $data['id_user'])->first();
+        if (isset($customer)) {
+            $customer->keterangan = $data['keterangan'];
+            $customer->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'succes update data keterangan penerima',
+            ], 200);
+        }
+        return $this->sendMassage('unauthenticated', 401, false);
+    }
+
+
 }
