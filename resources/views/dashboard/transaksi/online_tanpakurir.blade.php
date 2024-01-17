@@ -90,7 +90,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="" method="post">
+                    <form action="" method="post" onsubmit="return validateForm()">
+                        @csrf
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Kode Transaksi</label>
                             <input type="text" class="form-control" name="kode_tr" id="kode_tr"@readonly(true)>
@@ -106,12 +107,17 @@
                         </div>
                         <div class="form-group mb-3">
                             <label class="col-form-label">Total Bayar</label>
-                            <input type="text" class="form-control" name="total_bayar" id="total_bayar" oninput="updateTotalBayar()">
+                            <input type="text" class="form-control" name="total_bayar" id="total_bayar"
+                                oninput="updateTotalBayar()">
                         </div>
-                        
+
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Total kembalian</label>
-                            <input type="number" class="form-control" name="kembalian"id="kembalian"readonly>
+                            <input type="number" class="form-control" name="kembalian"id="kembalian" readonly>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class=" col-form-label">Total Kurang</label>
+                            <input type="number" class="form-control" name="kembalian"id="kurangan" readonly>
                         </div>
                         <div class="form-group mb-3">
                             <label class=" col-form-label">No Meja</label>
@@ -140,6 +146,26 @@
         </div>
     </div>
     <script>
+        //fungsi validasi
+        function validateForm() {
+            var totalHargaInput = document.getElementById('total_harga');
+            var totalBayarInput = document.getElementById('total_bayar');
+
+            var totalHarga = parseFloat(totalHargaInput.value.replace(/\./g, '')) || 0;
+            var totalBayar = parseFloat(totalBayarInput.value.replace(/\./g, '')) || 0;
+
+            if (totalBayar < totalHarga) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Total Bayar gak Boleh Kurang",
+              
+                });
+                return false; // Mencegah formulir dikirimkan
+            }
+
+            return true; // Formulir dapat dikirimkan
+        }
         // Fungsi untuk memisahkan ribuan
         function formatRupiah(angka) {
             var reverse = angka.toString().split('').reverse().join('');
@@ -147,24 +173,32 @@
             ribuan = ribuan.join('.').split('').reverse().join('');
             return ribuan;
         }
-    
+
         // Fungsi untuk mengupdate nilai total bayar
         function updateTotalBayar() {
             var totalBayarInput = document.getElementById('total_bayar');
             var totalBayar = parseFloat(totalBayarInput.value.replace(/\./g, '')) || 0;
             totalBayarInput.value = formatRupiah(totalBayar);
             var totalHargaInput = document.getElementById('total_harga');
-        var totalBayarInput = document.getElementById('total_bayar');
-        var kembalianInput = document.getElementById('kembalian');
+            var totalBayarInput = document.getElementById('total_bayar');
+            var kembalianInput = document.getElementById('kembalian');
+            var kurang = document.getElementById('kurangan');
 
-        var totalHarga = parseFloat(totalHargaInput.value.replace(/\./g, '')) || 0;
-        var totalBayar = parseFloat(totalBayarInput.value.replace(/\./g, '')) || 0;
+            var totalHarga = parseFloat(totalHargaInput.value.replace(/\./g, '')) || 0;
+            var totalBayar = parseFloat(totalBayarInput.value.replace(/\./g, '')) || 0;
+            if ((totalBayar >= totalHarga)) {
+                var kembalian = totalBayar - totalHarga;
+                kembalianInput.value = formatRupiah(kembalian);
+                kurang.value = 0;
+            } else {
+                var kurangg = totalHarga - totalBayar;
+                kembalianInput.value = 0;
+                kurang.value = formatRupiah(kurangg);
+            }
 
-        var kembalian = totalHarga - totalBayar;
-        kembalianInput.value = formatRupiah(kembalian);
         }
     </script>
-    
+
     <script>
         function edit(data) {
             console.log(data);

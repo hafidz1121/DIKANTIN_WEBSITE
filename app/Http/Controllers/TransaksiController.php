@@ -50,7 +50,7 @@ class TransaksiController extends Controller
     public function online_tanpakurir()
     {
     
-            $transaksi_online=Transaksi::with(['detail_transaksi','Customer'])->where('id_kurir',null)->where("no_meja","=",0)
+            $transaksi_online=Transaksi::with(['detail_transaksi','Customer'])->where('id_kurir',null)->where("no_meja","=",null)->where("status_konfirm",null)->where("status_pesanan",null)
             ->groupBy('kode_tr')
             ->orderBy('created_at', 'desc')
             ->get();
