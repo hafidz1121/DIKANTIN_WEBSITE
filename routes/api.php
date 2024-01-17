@@ -72,11 +72,13 @@ Route::prefix('menu')->group(function () {
 
 Route::prefix('transaction')->group(function () {
     Route::post('/', [ApiTransaction::class, 'transaksiCustomer']);
+    Route::post('/OnlineDitempat', [ApiTransaction::class, 'transaksiCustomerOnlineDiTempat']);
 
     // Button Request Pesanan
     Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesanan']);
 
     // List Pesanan
+    Route::get('/belumBayar', [ApiTransaction::class, 'pesananBelumBayar']);
     Route::get('/diproses', [ApiTransaction::class, 'pesananDiproses']);
     Route::get('/dikirim', [ApiTransaction::class, 'pesananDikirim']);
     Route::get('/diterima', [ApiTransaction::class, 'pesananDiterima']);
@@ -144,9 +146,9 @@ Route::post("/auth/kantin/sign", [KantinController::class, "login"]);
 Route::put("/kantin/fcmtoken", [KantinController::class, "updateFcmToken"]);
 
 Route::get("/kurir/pendapatan", [ApiController::class, "getPendapatanKurir"]);
-Route::get('/units' , [ApiController::class , 'getAllGedung']);
-Route::put("/user/keterangan" , [ApiController::class , 'updateUserKeterangan']);
-Route::put("/user/unit" , [ApiController::class , 'updateUserGedung']);
+Route::get('/units', [ApiController::class, 'getAllGedung']);
+Route::put("/user/keterangan", [ApiController::class, 'updateUserKeterangan']);
+Route::put("/user/unit", [ApiController::class, 'updateUserGedung']);
 
 
 

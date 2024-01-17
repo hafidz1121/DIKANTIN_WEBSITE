@@ -822,6 +822,7 @@ class ApiController extends Controller
             $alamat = $request->input('alamat');
             $longitude = $request->input('longitude');
             $latitude = $request->input('latitude');
+            $keterangan = $request->input('keterangan');
 
             if (!empty($nama)) {
                 $user->nama = $nama;
@@ -845,6 +846,10 @@ class ApiController extends Controller
 
             if (!empty($latitude)) {
                 $user->latitude = $latitude;
+            }
+
+            if (!empty($keterangan)) {
+                $user->keterangan = $keterangan;
             }
 
             // Simpan hanya jika ada perubahan nilai
