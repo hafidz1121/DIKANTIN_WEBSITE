@@ -96,10 +96,10 @@
                             <label class=" col-form-label">Kode Transaksi</label>
                             <input type="text" class="form-control" name="kode_tr" id="kode_tr"@readonly(true)>
                         </div>
-                        <div class="form-group mb-3">
+                        {{-- <div class="form-group mb-3">
                             <label class=" col-form-label">Nama Customer</label>
                             <input type="text" class="form-control" name="" id="customer"@readonly(true)>
-                        </div>
+                        </div> --}}
 
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Total Harga</label>
@@ -211,7 +211,7 @@
 
             // Menetapkan nilai yang diformat ke input total_harga
             document.getElementById("total_harga").value = formattedTotalHarga;
-            document.getElementById("customer").value = data.customer.nama;
+            // document.getElementById("customer").value = data.customer.nama;
 
             document.getElementById("no_meja").value = data.no_meja;
 
