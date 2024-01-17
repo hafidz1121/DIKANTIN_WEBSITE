@@ -35,11 +35,31 @@ class TransaksiController extends Controller
             ->groupBy('kode_tr')
             ->orderBy('created_at', 'desc')
             ->get();
+            $transaksi_online=Transaksi::with(['detail_transaksi'])->where('id_kurir',null)->where("total_bayar","=","")
+            ->groupBy('kode_tr')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         // return $transaksi;
 
         return view('dashboard.transaksi.riwayat_trns', [
-            'data' => $transaksi
+            'data' => $transaksi,
+            'dataaa' => $transaksi_online,
+        ]);
+    }
+    public function online_tanpakurir()
+    {
+    
+            $transaksi_online=Transaksi::with(['detail_transaksi','Customer'])->where('id_kurir',null)->where("no_meja","=",0)
+            ->groupBy('kode_tr')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // return $transaksi;
+
+        return view('dashboard.transaksi.online_tanpakurir', [
+        
+            'dataaa' => $transaksi_online,
         ]);
     }
     public function order_online()
@@ -54,6 +74,7 @@ class TransaksiController extends Controller
 
     public function detail($id)
     {
+        
         $penjualan = Transaksi::with(['detail_transaksi', 'detail_transaksi', 'Customer'])
             ->where('kode_tr', $id)
             ->first();
@@ -79,6 +100,16 @@ class TransaksiController extends Controller
 
         // return $penjualan;
         return view('dashboard.transaksi.detail_tranakasi', [
+            'penjualan' => $penjualan
+        ]);
+    }
+    public function detail_trr($id)
+    {
+        $penjualan = DetailTransaksi::with(['Menu'])
+            ->where('kode_tr', $id)->get();
+
+        // return $penjualan;
+        return view('dashboard.transaksi.detail_tranakasii', [
             'penjualan' => $penjualan
         ]);
     }
