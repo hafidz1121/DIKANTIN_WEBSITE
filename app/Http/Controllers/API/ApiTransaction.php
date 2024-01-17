@@ -247,14 +247,90 @@ class ApiTransaction extends Controller
             $detail->catatan = $value['catatan'];
             $detail->status_konfirm = 'menunggu';
             $detail->save();
-            $this->service->sendNotifToSpesidicToken($userKantin->token_fcm,
+            $this->service->sendNotifToSpesidicToken(
+                $userKantin->token_fcm,
                 Notification::create('Pesanan Baru', 'Ada Pesanan Baru nih')
-                , [
+                ,
+                [
                     'detail' => $detail
-                ]);
+                ]
+            );
         }
         // send message to customer
         return $this->sendMassage("Data berhasil di tambahkan", 200, true);
+    }
+
+    public function transaksiCustomerOnlineDiTempat(Request $request)
+    {
+        $dataDetailOrderan = $request->detail_orderan;
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+        $customer = $user->id_customer;
+
+        $dataOrderan = $request->orderan;
+        $today = Carbon::now();
+
+        $RandomNumber = rand(1000, 9999);
+        $kodeTr = "TRDKN" . $RandomNumber;
+
+        $Transaksi = new Transaksi();
+        $Transaksi->kode_tr = $kodeTr;
+        $Transaksi->tanggal = $today;
+        $Transaksi->id_customer = $customer;
+        $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
+        $Transaksi->total_bayar = 0;
+        $Transaksi->kembalian = 0;
+        $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
+        // $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
+        $Transaksi->expired_at = now()->addMinutes(1);
+        $Transaksi->save();
+
+        foreach ($dataOrderan as $key => $value) {
+            $kantinMenu = Menu::find($value['kode_menu']);
+            $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
+
+            $detail = new DetailTransaksi();
+            $hargaPokokMenu = Menu::where('id_menu', $value['kode_menu'])->first();
+            $detail->kode_tr = $kodeTr;
+            $detail->kode_menu = $value['kode_menu'];
+            $detail->QTY = $value['qty_barang'];
+            $detail->subtotal_hargapokok = $hargaPokokMenu->harga_pokok * $value['qty_barang'];
+            $detail->subtotal_bayar = $value['total_harga_barang'];
+            $detail->catatan = $value['catatan'];
+            $detail->status_konfirm = 'menunggu';
+            $detail->save();
+            $this->service->sendNotifToSpesidicToken(
+                $userKantin->token_fcm,
+                Notification::create('Pesanan Baru', 'Ada Pesanan Baru nih')
+                ,
+                [
+                    'detail' => $detail
+                ]
+            );
+        }
+        // send message to customer
+        return $this->sendMassage("Data berhasil di tambahkan", 200, true);
+    }
+
+    public function pesananBelumBayar(Request $request)
+    {
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+        $idCustomer = $user->id_customer;
+
+        if (!$user) {
+            return $this->sendMassage('Token tidak valid', 401, false);
+        }
+
+        $transaksi = Transaksi::with('detail_transaksi.Menu')->where('id_customer', $user->id_customer)->where('status_pengiriman', null)->orderBy('transaksi.created_at', 'desc')
+            ->get();
+
+        if (sizeof($transaksi) != 0) {
+            // return $idCustomer;
+            return $this->sendMassage($transaksi, 200, true);
+        } else {
+            return $this->sendMassage([], 200, true);
+        }
     }
 
     public function pesananDiproses(Request $request)
