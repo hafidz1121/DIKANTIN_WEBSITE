@@ -275,13 +275,21 @@
                 }
             },
             series: [{
-                name: 'Pendapatan',
+                name: 'Pendapatan tefa',
                 data: [
                     @foreach ($pendapatan as $data)
-                        {{ $data['total'] }},
+                        {{ $data['tefa'] }},
                     @endforeach
                 ]
-            }]
+            }],
+            series: [{
+                name: 'Pendapatan dwp',
+                data: [
+                    @foreach ($pendapatan as $data)
+                        {{ $data['dwp'] }},
+                    @endforeach
+                ]
+            }],
 
         });
 

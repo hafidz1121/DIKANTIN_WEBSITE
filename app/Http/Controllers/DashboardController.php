@@ -75,7 +75,9 @@ class DashboardController extends Controller
 
             $tmp = [
                 'total' => $value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok,
-                'bulan' => $value->bulan
+                'bulan' => $value->bulan,
+                "tefa"=> ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok)*((45 / 100)),
+                "dwp"=> ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok)*((55 / 100))
             ];
             array_push($pendapatan, $tmp);
         }
