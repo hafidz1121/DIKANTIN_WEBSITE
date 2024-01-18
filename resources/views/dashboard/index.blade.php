@@ -253,7 +253,6 @@
                     @endforeach
                 ]
             },
-
             yAxis: {
                 min: 0,
                 title: {
@@ -267,7 +266,6 @@
                         '</b>';
                 }
             },
-
             plotOptions: {
                 column: {
                     pointPadding: 0.2,
@@ -275,15 +273,22 @@
                 }
             },
             series: [{
-                name: 'Pendapatan',
+                name: 'Pendapatan tefa',
                 data: [
                     @foreach ($pendapatan as $data)
-                        {{ $data['total'] }},
+                        {{ $data['tefa'] }},
                     @endforeach
                 ]
-            }]
-
+            }, {
+                name: 'Pendapatan Dwp',
+                data: [
+                    @foreach ($pendapatan as $data)
+                        {{ $data['dwp'] }},
+                    @endforeach
+                ]
+            }],
         });
+
 
         function reload() {
             var totalAwal = 0;

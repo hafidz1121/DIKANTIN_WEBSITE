@@ -127,36 +127,7 @@ class TransaksiController extends Controller
     public function bayarOnlineTanpaKurir(Request $request)
     {
 
-        $this->validate($request, [
-            'total_harga' => 'required',
-            'total_bayar' => 'required',
-            'kembalian' => 'required',
-            'no_meja' => 'required'
-        ]);
-        $data = $request->all();
-        $checkNoMeja = Transaksi::where('no_meja', $data['no_meja'])->get();
-        foreach ($checkNoMeja as $key => $value) {
-            # code...
-            if ($value->status_konfirm != 3 && $value->status_pesanan != 3) {
-                Alert::error('Nomor meja sedang digunakan');
-            }
-        }
-        unset($data['_token']);
-        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->first();
-
-        if (isset($transaksi)) {
-            $transaksi->total_bayar = str_replace('.', '', $data['total_bayar']);
-            $transaksi->total_harga = str_replace('.', '', $data['total_harga']);
-            $transaksi->kembalian = str_replace('.', '', $data['kembalian']);
-            $transaksi->status_konfirm = 1;
-            $transaksi->status_pesanan = 1;
-            $transaksi->status_pengiriman = 'proses';
-            $transaksi->no_meja = $data['no_meja'];
-            $transaksi->save();
-            Alert::success('Berhasil Membayar silahkan cetak struk di transaksi terbaru');
-            return redirect('riwayat_trs');
-        }
-        return back()->withErrors('Kode transaksi tidak ditemukan');
+        
     }
 
 }

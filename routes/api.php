@@ -150,6 +150,10 @@ Route::put("/user/keterangan", [ApiController::class, 'updateUserKeterangan']);
 Route::put("/user/unit", [ApiController::class, 'updateUserGedung']);
 
 
+Route::get("user/transaksi/online/{id}", [ApiController::class, 'getTransactionById']);
+Route::post('user/transaksi/online', [ApiController::class, 'bayarOnline']);
+
+
 
 // Route::post('/customerAccount/{id_customer}', [ApiTransaction::class, 'editCustomer']);
 

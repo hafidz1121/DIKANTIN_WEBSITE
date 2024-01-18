@@ -135,6 +135,12 @@ body {
     color: #FFFFFF;
     box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
 }
+.dashboard-warna8 {
+    background-image: linear-gradient(to right, #ff0000, #9f2b59);
+    border-radius: 20px;
+    color: #FFFFFF;
+    box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+}
 
 .dashboard-warna2 {
     background-image: linear-gradient(to right, #D1D44F, #E7EB5D);
