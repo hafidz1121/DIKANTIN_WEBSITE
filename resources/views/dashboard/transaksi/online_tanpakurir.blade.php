@@ -90,20 +90,15 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="" method="post" onsubmit="return validateForm()">
+                    <form action="{{ route('online_tanpakurir.pay') }}" method="post" onsubmit="return validateForm()">
                         @csrf
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Kode Transaksi</label>
                             <input type="text" class="form-control" name="kode_tr" id="kode_tr"@readonly(true)>
                         </div>
-                        {{-- <div class="form-group mb-3">
-                            <label class=" col-form-label">Nama Customer</label>
-                            <input type="text" class="form-control" name="" id="customer"@readonly(true)>
-                        </div> --}}
-
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Total Harga</label>
-                            <input type="text" class="form-control" name="kode_tr" id="total_harga"@readonly(true)>
+                            <input type="text" class="form-control" name="total_harga" id="total_harga"@readonly(true)>
                         </div>
                         <div class="form-group mb-3">
                             <label class="col-form-label">Total Bayar</label>
@@ -117,25 +112,12 @@
                         </div>
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Total Kurang</label>
-                            <input type="number" class="form-control" name="kembalian"id="kurangan" readonly>
+                            <input type="number" class="form-control" name="kurang"id="kurangan" readonly>
                         </div>
                         <div class="form-group mb-3">
                             <label class=" col-form-label">No Meja</label>
-                            <input type="number" class="form-control" name="no_meja"id="no_meja">
+                            <input type="number" class="form-control" required name="no_meja"id="no_meja">
                         </div>
-                        <div class="form-group mb-3">
-                            <label class=" col-form-label">Pemabayaran Via</label>
-                            <select class="form-control" name="model_pembayaran">
-
-                                <option value="cash">cash</option>
-                                <option value="qris">qris</option>
-                                <option value="gopay">gopay</option>
-                                <option value="polijepay">polijepay</option>
-
-                                <!-- Tambahkan opsi lainnya sesuai kebutuhan -->
-                            </select>
-                        </div>
-
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
