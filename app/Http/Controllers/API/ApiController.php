@@ -1158,5 +1158,84 @@ class ApiController extends Controller
         return $this->sendMassage('unauthenticated', 401, false);
     }
 
+    public function getTransactionById($id)
+    {
+        $transaksi_online = Transaksi::with(['detail_transaksi', 'Customer', 'detail_transaksi.menu'])->where('id_kurir', null)->where("no_meja", "=", null)->where("status_konfirm", null)->where("status_pesanan", null)
+            ->where('kode_tr', $id)
+            ->groupBy('kode_tr')
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if (isset($transaksi_online)) {
+            return response()->json([
+                'data' => $transaksi_online,
+                'message' => 'found',
+                'status' => true
+            ], 200);
+        }
+        return response()->json([
+            'status' => false,
+            'message' => 'not found',
+            'data' => null
+        ], 404);
+    }
+
+
+    public function bayarOnline(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'total_harga' => 'required',
+            'total_bayar' => 'required',
+            'kembalian' => 'required',
+            'no_meja' => 'required',
+            'kode_tr' => 'required',
+            'model_pembayaran' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+                'data' => null
+            ], 400);
+        }
+        $data = $request->all();
+        $checkNoMeja = Transaksi::where('no_meja', $data['no_meja'])->get();
+        foreach ($checkNoMeja as $key => $value) {
+            # code...
+            if ($value->status_konfirm != 3 && $value->status_pesanan != 3) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'no Meja sudah digunakan',
+                    'data' => null
+                ], 400);
+            }
+        }
+        unset($data['_token']);
+        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->first();
+
+        if (isset($transaksi)) {
+            $transaksi->total_bayar = str_replace('.', '', $data['total_bayar']);
+            $transaksi->total_harga = str_replace('.', '', $data['total_harga']);
+            $transaksi->kembalian = str_replace('.', '', $data['kembalian']);
+            $transaksi->status_konfirm = 1;
+            $transaksi->status_pesanan = 1;
+            $transaksi->status_pengiriman = 'proses';
+            $transaksi->no_meja = $data['no_meja'];
+            $transaksi->model_pembayaran = $data['model_pembayaran'];
+            $transaksi->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Berhasil Membayar',
+                'data' => $transaksi
+            ], 200);
+        }
+        return response()->json([
+            'status' => false,
+            'message' => 'Transaksi Tidak ditemukan',
+            'data' => null
+        ], 404);
+    }
+
 
 }
