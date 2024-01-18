@@ -81,6 +81,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/transaksiriwayat/{id}', [TransaksiController::class, 'cetak']);
     Route::get('/detail_tr/{id}', [TransaksiController::class, 'detail_tr']);
     Route::get('/detail_trr/{id}', [TransaksiController::class, 'detail_trr']);
+    
     Route::delete('/transaksi/{id}', [TransaksiController::class, 'destroy']);
 
 
