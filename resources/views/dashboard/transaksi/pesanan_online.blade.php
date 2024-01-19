@@ -16,6 +16,7 @@
                         <th>Total</th>
                         <th>Bayar</th>
                         <th>Kembali</th>
+                        <th>Status Pengiriman</th>
                         <th>Status Konfirmasi</th>
                         <th>Aksi</th>
                     </tr>
@@ -32,13 +33,17 @@
                             <td>Rp {{ number_format($item->total_harga) }}</td>
                             <td>Rp {{ number_format($item->total_bayar) }}</td>
                             <td>Rp {{ number_format($item->kembalian) }}</td>
-                            @if ($item->status_konfirm == 2)
+                            <td class="text-center"> {{ $item->status_pengiriman }}</td>
+                            @if (($item->status_konfirm == 2)&& ($item->status_pengiriman == "terima"))
+                      
                                 <td><button type="button" class="btn btn sm btn-warning" data-bs-toggle="modal"
                                         data-bs-target="#exampleModal" onclick="edit({{ $item }})">
                                         Belum Terkonfirmasi
                                     </button></td>
-                            @else
-                                <td><button class="btn btn-sm btn-success"disabled>Terkonfirmasi</button></td>
+                            @elseif(($item->status_konfirm == 2)&& ($item->status_pengiriman == "kirim"))
+                                <td><button class="btn btn-sm btn-warning"disabled> Belum Terkonfirmasi</button></td>
+                                @elseif(($item->status_konfirm == 3)&& ($item->status_pengiriman == "terima"))
+                                <td><button class="btn btn-sm btn-success"disabled>  Terkonfirmasi</button></td>
                             @endif
                             <td>
                                 <div class="d-flex align-items-center gap-1">
