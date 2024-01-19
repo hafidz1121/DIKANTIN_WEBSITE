@@ -30,6 +30,19 @@ class TransaksiController extends Controller
             'data' => $transaksi
         ]);
     }
+    public function konfirmasi_pesanankurir(Request $request) {
+        // dd($request->all());
+        $data = [
+            'status_konfirm' => $request->input('status_konfirm')
+        ];
+        $id =  $request->input('kode_tr');
+        $pesanan = Transaksi::where('kode_tr', $id)->first();
+        
+        $pesanan->update($data);
+        Alert::success('Success', 'Berhasil Konfirmasi Pesanan');
+        return back();
+        
+    }
     public function riwayat_trs()
     {
         $transaksi = Transaksi::with(['detail_transaksi'])->where('status_konfirm', "<>", 3)->where("status_pesanan", '<>', 3)
@@ -66,7 +79,7 @@ class TransaksiController extends Controller
     public function order_online()
     {
 
-        $transaksi = Transaksi::with(['detail_transaksi', 'Customer', 'Kurir'])->where('status_pengiriman', 'kirim')
+        $transaksi = Transaksi::with(['detail_transaksi', 'Customer', 'Kurir'])->whereIn('status_pengiriman', ['terima', 'kirim'])
             ->where('no_meja', '=', 0)->get();
         return view('dashboard.transaksi.pesanan_online', compact('transaksi'));
 

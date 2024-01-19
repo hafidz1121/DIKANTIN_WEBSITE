@@ -239,12 +239,12 @@
                                             <span> Data Transaksi Online </span>
                                         </a>
                                     </li>
-                                    <li>
+                                    {{-- <li>
                                         <a href="{{ route('online_tanpakurir') }}" class="side-nav-link text-white fw-bold">
                                        
                                             <span> Transaksi Online Tanpa kurir</span>
                                         </a>
-                                    </li>
+                                    </li> --}}
                                     <li>
                                         <a href="{{ route('riwayat') }}" class="side-nav-link text-white fw-bold">
                                      
