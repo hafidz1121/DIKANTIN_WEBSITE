@@ -39,6 +39,7 @@ Route::prefix('validate')->group(function () {
     Route::post('/imageProfile', [ApiController::class, 'profileImage']);
     Route::get('/profileShow', [ApiController::class, 'tampilCustomer']);
 
+    //Kurir
     Route::post('/loginKurir', [ApiController::class, 'loginKurir']);
     Route::post('/getTokenKurir', [ApiController::class, 'getTokenKurir']);
     Route::post('/kurirProfile', [ApiController::class, 'kurirImage']);
@@ -75,6 +76,9 @@ Route::prefix('transaction')->group(function () {
 
     // Button Request Pesanan
     Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesanan']);
+
+    // Button Request Transaksi terbaru
+    Route::post('/kodeTrToQrCode', [ApiTransaction::class, 'selectKodeTr']);
 
     // List Pesanan
     Route::get('/belumBayar', [ApiTransaction::class, 'pesananBelumBayar']);

@@ -842,7 +842,7 @@
                                 </div>
                                 <div class="col-md-15 mt-1 mb-2">
                                     <p class="m-0 text-dark">Catatan Menu</p>
-                                    <textarea name="keterangan" id="keterangan" style="width: 100%; resize: none;" cols="18" rows="1">${element.catatan}</textarea>
+                                    <textarea name="keterangan" id="keterangan" style="width: 100%; resize: none;" cols="18" rows="1"readonly>${element.catatan !== null ? element.catatan : ''}</textarea>
                                 </div>
                                 <hr style="height: 2px">
                             </div>`
@@ -914,7 +914,7 @@
                         kembalian: data.kembalian,
                         no_meja: data.no_meja,
                         kode_tr: data.kode_tr,
-                        model_pembayaran : data.model_pembayaran
+                        model_pembayaran: data.model_pembayaran
                     },
                     beforeSend: function() {
                         Swal.fire({

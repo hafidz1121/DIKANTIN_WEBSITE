@@ -178,7 +178,25 @@ class ApiTransaction extends Controller
                 }
             }
         }
+    }
 
+    public function selectKodeTr(Request $request)
+    {
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+
+        if (!$user) {
+            return $this->sendMassage('Token tidak valid', 401, false);
+        }
+
+        $getKodeTransaksi = Transaksi::select('kode_tr')->where('id_customer', $user->id_customer)->where('status_pengiriman', null)->orderBy('transaksi.created_at', 'desc')
+            ->first();
+
+        if (isset($getKodeTransaksi)) {
+            return $this->sendMassage($getKodeTransaksi->kode_tr, 200, true);
+        } else {
+            return $this->sendMassage([], 400, false);
+        }
     }
 
     public function statusKurir($kode_tr, $status_konfirm)
@@ -299,14 +317,6 @@ class ApiTransaction extends Controller
             $detail->catatan = $value['catatan'];
             $detail->status_konfirm = 'menunggu';
             $detail->save();
-            $this->service->sendNotifToSpesidicToken(
-                $userKantin->token_fcm,
-                Notification::create('Pesanan Baru', 'Ada Pesanan Baru nih')
-                ,
-                [
-                    'detail' => $detail
-                ]
-            );
         }
         // send message to customer
         return $this->sendMassage("Data berhasil di tambahkan", 200, true);
