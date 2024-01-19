@@ -57,7 +57,7 @@
                     <div class="col-md-4">
                         <div class="form-check">
                             <input type="text" placeholder="Scan Barcode" class="form-control bg-lingkaran"
-                                id="inputnama" style="border-radius: 10px;" onchange="delay(this)">
+                                id="inputnama" style="border-radius: 10px;" oninput="delay(this)">
                         </div>
                     </div>
                     {{-- <div class="col-md-2">
