@@ -96,7 +96,9 @@
 
         <hr style="border-top: 2px dotted rgb(0, 0, 0)" class="mt-1 mb-2">
         <p class="text-center fw-bold mb-0 mt-1" style="font-size: 11px;">Terima Kasih</p>
-        <p class="text-center fw-bold" style="font-size: 11px;">Atas Kunjungan Anda</p>
+        <p class="text-center fw-bold mb-1" style="font-size: 11px;">Atas Kunjungan Anda</p>
+        <p class="text-center fw-bold mt-1" style="font-size: 11px;">Created By:TEFA JTI</p>
+        
 
     </div>
 
