@@ -500,7 +500,7 @@ class ApiController extends Controller
 
             return $validatePesanan;
 
-            // KURIR OTOMATIS
+            // KODE UNTUK KURIR OTOMATIS
 
             // $listKodeMenu = collect($transaksi['detail_transaksi'])->pluck('kode_menu')->toArray();
 
@@ -1212,7 +1212,9 @@ class ApiController extends Controller
             }
         }
         unset($data['_token']);
-        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->first();
+        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->with('detail_transaksi', 'detail_transaksi.Menu', 'detail_transaksi.Menu.kantin')->first();
+
+
 
         if (isset($transaksi)) {
             $transaksi->total_bayar = str_replace('.', '', $data['total_bayar']);
@@ -1224,6 +1226,23 @@ class ApiController extends Controller
             $transaksi->no_meja = $data['no_meja'];
             $transaksi->model_pembayaran = $data['model_pembayaran'];
             $transaksi->save();
+
+
+            foreach ($transaksi->detail_transaksi as $tr) {
+                $kantin = $tr->Menu->Kantin;
+                $user = User::where('id_kantin', $kantin->id_kantin)->first();
+                if (isset($user->fcm_token)) {
+                    try {
+                        $this->service->sendNotifToSpesidicToken($user->fcm_token, Notification::create("Pesanan baru", "Ada Pesanan Baru Nih"), [
+                            'kode_tr' => $data['kode_tr'],
+                        ]);
+                    } catch (\Throwable $th) {
+                    }
+                } else {
+                    // user belum memiliki token
+                }
+            }
+
             return response()->json([
                 'status' => true,
                 'message' => 'Berhasil Membayar',
