@@ -44,6 +44,12 @@
                                 <td><button class="btn btn-sm btn-warning"disabled> Belum Terkonfirmasi</button></td>
                                 @elseif(($item->status_konfirm == 3)&& ($item->status_pengiriman == "terima"))
                                 <td><button class="btn btn-sm btn-success"disabled>  Terkonfirmasi</button></td>
+                                @elseif(($item->status_konfirm == 1)&& ($item->status_pengiriman == "proses"))
+                                <td><button class="btn btn-sm btn-warning"disabled>  Belum Terkonfirmasi</button></td>
+                                @elseif(($item->status_konfirm == 2)&& ($item->status_pengiriman == "proses"))
+                                <td><button class="btn btn-sm btn-warning"disabled>  Belum Terkonfirmasi</button></td>
+                                
+                            
                             @endif
                             <td>
                                 <div class="d-flex align-items-center gap-1">
