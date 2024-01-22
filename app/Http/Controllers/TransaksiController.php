@@ -80,7 +80,7 @@ class TransaksiController extends Controller
     public function order_online()
     {
         $transaksi = Transaksi::with(['detail_transaksi', 'Customer', 'Kurir'])
-            ->where('no_meja',0)->orderBy('created_at', 'desc')->get();
+            ->where('no_meja', 0)->orderBy('created_at', 'desc')->get();
         return view('dashboard.transaksi.pesanan_online', compact('transaksi'));
 
         // return $transaksi;
