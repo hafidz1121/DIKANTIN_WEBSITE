@@ -41,39 +41,39 @@ class ApiController extends Controller
     }
 
     // Controller Login
-    // public function loginUser(Request $request)
-    // {
-    //     $validadte = Validator::make($request->all(), [
-    //         'email' => 'required|email',
-    //         'password' => 'required',
-    //         'token_fcm' => 'required',
-    //     ]);
+    public function loginUser(Request $request)
+    {
+        $validadte = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'password' => 'required',
+            'token_fcm' => 'required',
+        ]);
 
-    //     $dataEmail = $request->email;
-    //     $dataTokenFcm = $request->token_fcm;
+        $dataEmail = $request->email;
+        $dataTokenFcm = $request->token_fcm;
 
-    //     if ($validadte->fails()) {
-    //         return $this->sendMassage($validadte->errors()->first(), 400, false);
-    //     } else {
-    //         $customer = Customer::where('email', $dataEmail)->first();
-    //         if ($customer) {
-    //             if ($customer->email_verified == true) {
-    //                 if (Hash::check($request->password, $customer->password)) {
-    //                     $token = Str::random(200);
-    //                     Customer::where('email', $dataEmail)->update([
-    //                         'token' => $token,
-    //                         'token_fcm' => $dataTokenFcm,
-    //                     ]);
-    //                     $dataCustomer = Customer::where('email', $dataEmail)->first();
-    //                     return $this->sendMassage($dataCustomer, 200, true);
-    //                 }
-    //                 return $this->sendMassage('Password salah', 400, false);
-    //             }
-    //             return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
-    //         }
-    //         return $this->sendMassage('Username tidak ditemukan', 400, false);
-    //     }
-    // }
+        if ($validadte->fails()) {
+            return $this->sendMassage($validadte->errors()->first(), 400, false);
+        } else {
+            $customer = Customer::where('email', $dataEmail)->first();
+            if ($customer) {
+                if ($customer->email_verified == true) {
+                    if (Hash::check($request->password, $customer->password)) {
+                        $token = Str::random(200);
+                        Customer::where('email', $dataEmail)->update([
+                            'token' => $token,
+                            'token_fcm' => $dataTokenFcm,
+                        ]);
+                        $dataCustomer = Customer::where('email', $dataEmail)->first();
+                        return $this->sendMassage($dataCustomer, 200, true);
+                    }
+                    return $this->sendMassage('Password salah', 400, false);
+                }
+                return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
+            }
+            return $this->sendMassage('Username tidak ditemukan', 400, false);
+        }
+    }
 
     // Controller Register
     public function registerUser(Request $request)
@@ -1236,7 +1236,7 @@ class ApiController extends Controller
                         $this->service->sendNotifToSpesidicToken($user->fcm_token, Notification::create("Pesanan baru", "Ada Pesanan Baru Nih"), [
                             'kode_tr' => $data['kode_tr'],
                         ]);
-                    } catch (\Throwable $th) { 
+                    } catch (\Throwable $th) {
                     }
                 } else {
                     // user belum memiliki token
