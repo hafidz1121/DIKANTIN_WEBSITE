@@ -221,6 +221,12 @@ class ApiTransaction extends Controller
     // List Pesanan Pada Setiap Customer
     public function transaksiCustomer(Request $request)
     {
+
+        $now = Carbon::now();
+        $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
+        if ($now->isAfter($threePM)) {
+           return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore" , 400);
+        }
         $dataDetailOrderan = $request->detail_orderan;
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
@@ -343,6 +349,10 @@ class ApiTransaction extends Controller
                 $status_konfirm = $value['status_konfirm'];
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
+
+                
                 $kode_tr = $value['kode_tr'];
 
                 $status = null;
@@ -377,7 +387,6 @@ class ApiTransaction extends Controller
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
         $idCustomer = $user->id_customer;
-
         if (!$user) {
             return $this->sendMassage('Token tidak valid', 401, false);
         }
@@ -394,7 +403,9 @@ class ApiTransaction extends Controller
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
                 $kode_tr = $value['kode_tr'];
-
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                
                 $status = null;
 
                 if ($status_konfirm == '1' && $status_pesanan == '1' && $status_pengiriman == 'proses') {
@@ -462,7 +473,8 @@ class ApiTransaction extends Controller
                 $status_konfirm = $value['status_konfirm'];
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
-
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
                 $status = null;
 
                 if ($status_konfirm == '2' && $status_pesanan == '3' && $status_pengiriman == 'kirim') {
@@ -508,6 +520,8 @@ class ApiTransaction extends Controller
                 $status_konfirm = $value['status_konfirm'];
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
 
                 $status = null;
 
@@ -559,6 +573,8 @@ class ApiTransaction extends Controller
                 $status_konfirm = $value['status_konfirm'];
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
 
                 $status = null;
 
@@ -612,6 +628,8 @@ class ApiTransaction extends Controller
                 $status_konfirm = $value['status_konfirm'];
                 $status_pesanan = $value['status_pesanan'];
                 $status_pengiriman = $value['status_pengiriman'];
+                $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
+                $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
 
                 $status = null;
 
@@ -620,17 +638,11 @@ class ApiTransaction extends Controller
                 } else if ($status_konfirm == '2' && $status_pesanan == '3' && $status_pengiriman == 'terima') {
                     $status = 'Menunggu 2';
                 }
-                //  else if($status_konfirm == '3' && $status_pesanan == '3' && $status_pengiriman == 'terima') {
-                //     $status = 'Selesai';
-                // }
-
                 $temp = [
                     'status' => $status,
                     'transaksi' => $value
                 ];
-
                 $result[] = $temp;
-
             }
 
             return $this->sendMassage($result, 200, true);

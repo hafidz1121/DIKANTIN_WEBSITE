@@ -124,6 +124,7 @@ Route::get('/ubahHarga', [ApiDikantinOld::class, 'ubahHarga']);
 Route::get('/updateselesai', [ApiDikantinOld::class, 'orderselesai']);
 Route::get('/updatemenu', [ApiDikantinOld::class, 'menuada']);
 Route::get('/customer/get-by-id-customer', [ApiDikantinOld::class, 'showByIdCustomer']);
+Route::get("/customer/biayaKurir" , [ApiController::class , "getBiayaKurir"]);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
