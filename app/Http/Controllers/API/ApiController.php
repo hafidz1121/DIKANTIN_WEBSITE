@@ -1256,5 +1256,15 @@ class ApiController extends Controller
         ], 404);
     }
 
+    public function getBiayaKurir()
+    {
+        $kurir = Kurir::first();
+        return response()->json([
+            'data' => $kurir->total_biaya_kurir,
+            'message' => 'success fetch data',
+            'code' => 200
+        ], 200);
+    }
+
 
 }

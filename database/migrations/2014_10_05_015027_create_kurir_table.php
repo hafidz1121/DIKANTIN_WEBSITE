@@ -22,6 +22,7 @@ return new class extends Migration {
             $table->string('foto', 255)->nullable(true);
             $table->bigInteger('total_saldo')->default(0);
             $table->bigInteger('total_saldo_temp')->default(0);
+            $table->integer('total_biaya_kurir')->default(0);
 
             $table->timestamps();
         });
