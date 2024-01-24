@@ -17,6 +17,7 @@ class Kurir extends Model
         'nama',
         'telepon',
         'status',
+        'total_biaya_kurir',
         'created_at',
         'updated_at',
         'total_saldo'

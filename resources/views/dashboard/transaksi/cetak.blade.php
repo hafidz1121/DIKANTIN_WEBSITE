@@ -72,9 +72,10 @@
                 <p class="fw-bold mb-2" style="line-height: 1;">Model Pembayaran</p>
                 {{-- <p class="mb-2" style="line-height: 1;">Subtotal</p>
                 <p class="mb-2" style="line-height: 1;">Diskon</p> --}}
+                <p class="fw-bold mb-2" style="line-height: 1;"> Ongkir</p>
                 <p class="fw-bold mb-2" style="line-height: 1;">Total</p>
-                <p class="fw-bold mb-2" style="line-height: 1;">Bayar</p>
-                <p class="fw-bold mb-2" style="line-height: 1;">Kembali</p>
+                <p class="fw-bold mb-2" style="line-height: 1;">Total Keseluruhan</p>
+                {{-- <p class="fw-bold mb-2" style="line-height: 1;">Kembali</p> --}}
 
             </div>
             <div class="value-bayar mb-1" style="font-size: 11px;">
@@ -86,17 +87,21 @@
                     <p class="mb-2" style="line-height: 1; text-align: right;">{{ $penjualan->diskon }} %</p>
                 @endif --}}
                 <p class="mb-2" style="line-height: 1; text-align: right;">
+                    {{ number_format($penjualan->total_biaya_kurir) }}</p>
+                <p class="mb-2" style="line-height: 1; text-align: right;">
                     {{ number_format($penjualan->total_harga) }}</p>
                 <p class="mb-2" style="line-height: 1; text-align: right;">
                     {{ number_format($penjualan->total_bayar) }}</p>
-                <p class="mb-2" style="line-height: 1; text-align: right;">{{ number_format($penjualan->kembalian) }}
+                {{-- <p class="mb-2" style="line-height: 1; text-align: right;">{{ number_format($penjualan->kembalian) }} --}}
                 </p>
             </div>
         </div>
 
         <hr style="border-top: 2px dotted rgb(0, 0, 0)" class="mt-1 mb-2">
         <p class="text-center fw-bold mb-0 mt-1" style="font-size: 11px;">Terima Kasih</p>
-        <p class="text-center fw-bold" style="font-size: 11px;">Atas Kunjungan Anda</p>
+        <p class="text-center fw-bold mb-1" style="font-size: 11px;">Atas Kunjungan Anda</p>
+        <p class="text-center fw-bold mt-1" style="font-size: 11px;">Created By:TEFA JTI</p>
+        
 
     </div>
 

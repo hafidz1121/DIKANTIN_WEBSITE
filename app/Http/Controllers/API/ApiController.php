@@ -500,7 +500,7 @@ class ApiController extends Controller
 
             return $validatePesanan;
 
-            // KURIR OTOMATIS
+            // KODE UNTUK KURIR OTOMATIS
 
             // $listKodeMenu = collect($transaksi['detail_transaksi'])->pluck('kode_menu')->toArray();
 
@@ -699,7 +699,7 @@ class ApiController extends Controller
             if ($kode_tr == $kodeTransaksi) {
                 if ($idKurir == $kurir2 && $statusKonfirm == '2' && $statusPesanan == '3') {
                     Transaksi::where('kode_tr', $kodeTransaksi)->update([
-                        'status_konfirm' => '3',
+                        // 'status_konfirm' => '3',
                         'status_pengiriman' => 'terima',
                         'bukti_pengiriman' => 'Done'
                     ]);
@@ -850,6 +850,10 @@ class ApiController extends Controller
 
             if (!empty($latitude)) {
                 $user->latitude = $latitude;
+            }
+
+            if (!empty($keterangan)) {
+                $user->keterangan = $keterangan;
             }
 
             // Simpan hanya jika ada perubahan nilai
@@ -1152,6 +1156,114 @@ class ApiController extends Controller
             ], 200);
         }
         return $this->sendMassage('unauthenticated', 401, false);
+    }
+
+    public function getTransactionById($id)
+    {
+        $transaksi_online = Transaksi::with(['detail_transaksi', 'Customer', 'detail_transaksi.menu'])->where('id_kurir', null)->where("no_meja", "=", null)->where("status_konfirm", null)->where("status_pesanan", null)
+            ->where('kode_tr', $id)
+            ->groupBy('kode_tr')
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if (isset($transaksi_online)) {
+            return response()->json([
+                'data' => $transaksi_online,
+                'message' => 'found',
+                'status' => true
+            ], 200);
+        }
+        return response()->json([
+            'status' => false,
+            'message' => 'not found',
+            'data' => null
+        ], 404);
+    }
+
+
+    public function bayarOnline(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'total_harga' => 'required',
+            'total_bayar' => 'required',
+            'kembalian' => 'required',
+            'no_meja' => 'required',
+            'kode_tr' => 'required',
+            'model_pembayaran' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+                'data' => null
+            ], 400);
+        }
+        $data = $request->all();
+        $checkNoMeja = Transaksi::where('no_meja', $data['no_meja'])->get();
+        foreach ($checkNoMeja as $key => $value) {
+            # code...
+            if ($value->status_konfirm != 3 && $value->status_pesanan != 3) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'no Meja sudah digunakan',
+                    'data' => null
+                ], 400);
+            }
+        }
+        unset($data['_token']);
+        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->with('detail_transaksi', 'detail_transaksi.Menu', 'detail_transaksi.Menu.kantin')->first();
+
+
+
+        if (isset($transaksi)) {
+            $transaksi->total_bayar = str_replace('.', '', $data['total_bayar']);
+            $transaksi->total_harga = str_replace('.', '', $data['total_harga']);
+            $transaksi->kembalian = str_replace('.', '', $data['kembalian']);
+            $transaksi->status_konfirm = 1;
+            $transaksi->status_pesanan = 1;
+            $transaksi->status_pengiriman = 'proses';
+            $transaksi->no_meja = $data['no_meja'];
+            $transaksi->model_pembayaran = $data['model_pembayaran'];
+            $transaksi->save();
+
+
+            foreach ($transaksi->detail_transaksi as $tr) {
+                $kantin = $tr->Menu->Kantin;
+                $user = User::where('id_kantin', $kantin->id_kantin)->first();
+                if (isset($user->fcm_token)) {
+                    try {
+                        $this->service->sendNotifToSpesidicToken($user->fcm_token, Notification::create("Pesanan baru", "Ada Pesanan Baru Nih"), [
+                            'kode_tr' => $data['kode_tr'],
+                        ]);
+                    } catch (\Throwable $th) {
+                    }
+                } else {
+                    // user belum memiliki token
+                }
+            }
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Berhasil Membayar',
+                'data' => $transaksi
+            ], 200);
+        }
+        return response()->json([
+            'status' => false,
+            'message' => 'Transaksi Tidak ditemukan',
+            'data' => null
+        ], 404);
+    }
+
+    public function getBiayaKurir()
+    {
+        $kurir = Kurir::first();
+        return response()->json([
+            'data' => $kurir->total_biaya_kurir,
+            'message' => 'success fetch data',
+            'code' => 200
+        ], 200);
     }
 
 

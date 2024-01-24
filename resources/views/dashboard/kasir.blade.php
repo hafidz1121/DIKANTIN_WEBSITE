@@ -6,6 +6,7 @@
             <div class="col-md-8 m-0">
                 <div class="row mt-2">
                     <div class="col-md-3">
+                        <input type="text" id="kode_tr_online" hidden>
                         {{-- <input type="text" placeholder="ID Customer" class="form-control" name="id_customer"
                             style="border-radius: 10px;" id="id_customer"> --}}
 
@@ -41,7 +42,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-2">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="btn-check-makanan" name="darkmode"
                                 value="something" onchange="getMenu()">
@@ -51,6 +52,12 @@
                             <input class="form-check-input" type="checkbox" id="btn-check-minuman" name="darkmode"
                                 value="something" onchange="getMenu()">
                             <label class="form-check-label" for="tn-check-minuman">Minuman</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input type="text" placeholder="Scan Barcode" class="form-control bg-lingkaran"
+                                id="inputnama" style="border-radius: 10px;" oninput="delay(this)">
                         </div>
                     </div>
                     {{-- <div class="col-md-2">
@@ -295,6 +302,7 @@
             }
 
             function showCart(element) {
+                console.log(element);
                 // console.log(element);
                 let id = $(element).data('id');
                 console.log(id);
@@ -530,236 +538,424 @@
 
 
             function simpanAll() {
+                var kode_tr_online = document.getElementById('kode_tr_online');
                 var inputNoMeja = document.querySelector('input[name=no_meja]');
                 var totalBayar = document.getElementById('bayar');
-                if (totalBayar.value == '') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Informasi',
-                        text: 'Harap masukan total bayar terlebih dahulu !!...',
-                        showConfirmButton: false,
-                        timer: 2000,
-                    }).then(function() {});
-                }
-                if (!inputNoMeja.value) {
-                    inputNoMeja.setCustomValidity('Isi No Meja');
-                    inputNoMeja.reportValidity();
-                    return;
+                if (kode_tr_online.value != '') {
+
+                    var total = document.getElementById('total').value;
+                    var totalBayar = document.getElementById('bayar').value;
+                    var kembali = document.getElementById('kembali').value;
+                    var totalString = total.replace(/[^0-9]/g, '');
+                    var kembaliString = kembali.replace(/[^0-9]/g, '');
+                    var totalBayarString = totalBayar.replace(/[^0-9]/g, '');
+
+                    if (totalBayarString == '') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Harap masukan total bayar terlebih dahulu',
+                            showConfirmButton: true,
+                        }).then(function() {});
+                        return;
+                    }
+
+                    if (inputNoMeja.value == '') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Harap masukan No Meja',
+                            showConfirmButton: true,
+                        }).then(function() {});
+                        return;
+                    }
+                    if (parseInt(totalString) > parseInt(totalBayarString)) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Nominal Bayar kurang',
+                            showConfirmButton: true,
+                        }).then(function() {});
+                        return;
+                    }
+                    var selectElement = document.getElementsByName("model_pembayaran")[0];
+                    var selectedValue = selectElement.value;
+                    var transactionData = {
+                        total_harga: parseInt(totalString),
+                        total_bayar: parseInt(totalBayarString),
+                        kembalian: parseInt(kembaliString),
+                        no_meja: inputNoMeja.value,
+                        kode_tr: kode_tr_online.value,
+                        model_pembayaran: selectedValue
+                    };
+                    bayarOnline(transactionData);
                 } else {
-                    inputNoMeja.setCustomValidity('');
-                }
-
-                console.log(idCus + "aaa");
-
-                if (idCus == "") {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Informasi',
-                        text: 'ID Customer tidak boleh kosong !!...',
-                        showConfirmButton: false,
-                        timer: 2200,
-                    }).then(function() {});
-                }
-
-                let details = [];
-
-                let cart = $('.cart-menu');
-                for (let i = 0; i < cart.length; i++) {
-                    details.push({
-                        id_menu: $(cart[i]).data('id'),
-                        jumlah: parseInt($(cart[i]).find(`span.qty`).html()),
-                        harga: parseInt($(cart[i]).find(`.item-price`).html()),
-                        diskon: $(cart[i]).find(`input`).val(),
-                        catatan: $(cart[i]).find('textarea#keterangan').val()
-                    });
-                }
-
-                // console.log(anu);
-                console.log($('#total').attr('data-value'));
-                // console.log(details);
-
-                console.log($('#inputid').val() +
-                    " aasdd");
+                    if (totalBayar.value == '') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Harap masukan total bayar terlebih dahulu !!...',
+                            showConfirmButton: false,
+                            timer: 2000,
+                        }).then(function() {});
+                    }
+                    if (!inputNoMeja.value) {
+                        inputNoMeja.setCustomValidity('Isi No Meja');
+                        inputNoMeja.reportValidity();
+                        return;
+                    } else {
+                        inputNoMeja.setCustomValidity('');
+                    }
 
 
 
-                if (details.length === 0) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Informasi',
-                        text: 'Ti dak ada data',
-                        showConfirmButton: false,
-                        timer: 2200,
-                    }).then(function() {});
-                } else if (parseInt($('#bayar').attr('data-value')) < parseInt($('#total').attr('data-value'))) {
-                    var bayar = $('#bayar').attr('data-value');
-                    console.log('total > ');
+                    if (idCus == "") {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'ID Customer tidak boleh kosong !!...',
+                            showConfirmButton: false,
+                            timer: 2200,
+                        }).then(function() {});
+                    }
+
+                    let details = [];
+
+                    let cart = $('.cart-menu');
+                    for (let i = 0; i < cart.length; i++) {
+                        details.push({
+                            id_menu: $(cart[i]).data('id'),
+                            jumlah: parseInt($(cart[i]).find(`span.qty`).html()),
+                            harga: parseInt($(cart[i]).find(`.item-price`).html()),
+                            diskon: $(cart[i]).find(`input`).val(),
+                            catatan: $(cart[i]).find('textarea#keterangan').val()
+                        });
+                    }
+                    // console.log(anu);
                     console.log($('#total').attr('data-value'));
-                    console.log(bayar);
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Informasi',
-                        text: 'Nominal yang anda masukan kurang',
-                        showConfirmButton: false,
-                        timer: 2200,
-                    }).then(function() {});
-                } else if (parseInt($('#subtotal').attr('data-value')) == parseInt($('#total').attr('data-value'))) {
+                    // console.log(details);
 
+                    console.log($('#inputid').val() +
+                        " aasdd");
 
+                    if (details.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Ti dak ada data',
+                            showConfirmButton: false,
+                            timer: 2200,
+                        }).then(function() {});
+                    } else if (parseInt($('#bayar').attr('data-value')) < parseInt($('#total').attr('data-value'))) {
+                        var bayar = $('#bayar').attr('data-value');
+                        console.log('total > ');
+                        console.log($('#total').attr('data-value'));
+                        console.log(bayar);
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Nominal yang anda masukan kurang',
+                            showConfirmButton: false,
+                            timer: 2200,
+                        }).then(function() {});
+                    } else if (parseInt($('#subtotal').attr('data-value')) == parseInt($('#total').attr('data-value'))) {
 
-
-                    const data = {
-                        id_customer: idCus,
-                        id_kasir: '{{ Auth::user()->id }}',
-                        subtotal: $('#subtotal').attr('data-value'),
-                        diskon: $('#diskon').val(),
-                        total: $('#total').attr('data-value'),
-                        bayar: $('#bayar').attr('data-value'),
-                        kembalian: $('#kembali').attr('data-value'),
-                        model_pembayaran: $('select[name="model_pembayaran"] option:selected').val(),
-                        no_meja: $('input[name="no_meja"]').val(),
-                        details: details
-                    };
-
-                    // console.log(data);
-                    // alert(data);
-
-                    $.ajax({
-                        url: "/api/kon/save",
-                        type: "POST",
-                        method: "POST",
-                        data: data,
-                        beforeSend: function() {
-                            // Show loading indicator here
-                            // You can use a library like SweetAlert or any other method to show a loading spinner
-                            // Example using SweetAlert
-                            Swal.fire({
-                                title: 'Please wait...',
-                                allowOutsideClick: false,
-                                didOpen: () => {
-                                    Swal.showLoading();
-                                }
-                            });
-                        },
-                        success: function(response) {
-                            console.log("success response");
-                            console.log(response);
-                            if (response.status == true) {
+                        const data = {
+                            id_customer: idCus,
+                            id_kasir: '{{ Auth::user()->id }}',
+                            subtotal: $('#subtotal').attr('data-value'),
+                            diskon: $('#diskon').val(),
+                            total: $('#total').attr('data-value'),
+                            bayar: $('#bayar').attr('data-value'),
+                            kembalian: $('#kembali').attr('data-value'),
+                            model_pembayaran: $('select[name="model_pembayaran"] option:selected').val(),
+                            no_meja: $('input[name="no_meja"]').val(),
+                            details: details
+                        };
+                        $.ajax({
+                            url: "/api/kon/save",
+                            type: "POST",
+                            method: "POST",
+                            data: data,
+                            beforeSend: function() {
+                                // Show loading indicator here
+                                // You can use a library like SweetAlert or any other method to show a loading spinner
+                                // Example using SweetAlert
                                 Swal.fire({
-                                    icon: 'success',
-                                    title: 'Transaksi Berhasil',
-                                    text: response.message,
+                                    title: 'Please wait...',
+                                    allowOutsideClick: false,
+                                    didOpen: () => {
+                                        Swal.showLoading();
+                                    }
+                                });
+                            },
+                            success: function(response) {
+                                console.log("success response");
+                                console.log(response);
+                                if (response.status == true) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Transaksi Berhasil',
+                                        text: response.message,
+                                        showConfirmButton: false,
+                                        timer: 1200,
+                                    }).then(function() {
+                                        window.open("{{ url('/') }}/kasir/" + response.data.id,
+                                            "_blank");
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Hide loading indicator here
+                                // Swal.close();
+
+                                var errorResponse = JSON.parse(xhr.responseText);
+                                var errorMessage = errorResponse.message;
+                                // Show error alert
+                                // alert(errorMessage);
+
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Informasi',
+                                    text: errorMessage,
+                                    showConfirmButton: false,
+                                    timer: 1200
+                                }).then(function() {});
+                            },
+                            complete: function(response) {
+                                console.log("complete response " + response.message);
+                                // Hide loading indicator here
+                                // Swal.close();
+                            }
+                        });
+                    } else if (parseInt($('#subtotal').attr('data-value')) > parseInt($('#total').attr('data-value'))) {
+                        const data = {
+                            id_customer: idCus,
+                            id_kasir: '{{ Auth::user()->id }}',
+                            subtotal: $('#subtotal').attr('data-value'),
+                            diskon: $('#diskon').val(),
+                            total: $('#total').attr('data-value'),
+                            bayar: $('#bayar').attr('data-value'),
+                            kembalian: $('#kembali').attr('data-value'),
+                            model_pembayaran: $('select[name="model_pembayaran"] option:selected').val(),
+                            no_meja: $('input[name="no_meja"]').val(),
+                            details: details
+                        };
+                        $.ajax({
+                            url: "/api/kon/save",
+                            type: "POST",
+                            method: "POST",
+                            data: data,
+                            beforeSend: function() {
+                                // Show loading indicator here
+                                // You can use a library like SweetAlert or any other method to show a loading spinner
+                                // Example using SweetAlert
+                                Swal.fire({
+                                    title: 'Please wait...',
+                                    allowOutsideClick: false,
+                                    didOpen: () => {
+                                        Swal.showLoading();
+                                    }
+                                });
+                            },
+                            success: function(response) {
+                                console.log("success response");
+                                console.log(response);
+                                if (response.status == true) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Transaksi Berhasil',
+                                        text: response.message,
+                                        showConfirmButton: false,
+                                        timer: 1200,
+                                    }).then(function() {
+                                        window.open("{{ url('/') }}/kasir/" + response.data.id,
+                                            "_blank");
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.log("error response");
+                                console.log(xhr.responseText);
+                                // Hide loading indicator here
+                                Swal.close();
+                                var errorResponse = JSON.parse(xhr.responseText);
+                                var errorMessage = errorResponse.message;
+                                // Show error alert
+                                // alert(errorMessage);
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Informasi',
+                                    text: errorMessage,
                                     showConfirmButton: false,
                                     timer: 1200,
-                                }).then(function() {
-                                    window.open("{{ url('/') }}/kasir/" + response.data.id, "_blank");
-                                    location.reload();
-                                });
+                                }).then(function() {});
+                            },
+                            complete: function(response) {
+                                console.log("complete response " + response.message);
+                                // Hide loading indicator here
+                                Swal.close();
                             }
-                        },
-                        error: function(xhr, status, error) {
-                            // Hide loading indicator here
-                            // Swal.close();
-
-                            var errorResponse = JSON.parse(xhr.responseText);
-                            var errorMessage = errorResponse.message;
-                            // Show error alert
-                            // alert(errorMessage);
-
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Informasi',
-                                text: errorMessage,
-                                showConfirmButton: false,
-                                timer: 1200
-                            }).then(function() {});
-                        },
-                        complete: function(response) {
-                            console.log("complete response " + response.message);
-                            // Hide loading indicator here
-                            // Swal.close();
-                        }
-                    });
-
-
-                } else if (parseInt($('#subtotal').attr('data-value')) > parseInt($('#total').attr('data-value'))) {
-
-                    const data = {
-                        id_customer: idCus,
-                        id_kasir: '{{ Auth::user()->id }}',
-                        subtotal: $('#subtotal').attr('data-value'),
-                        diskon: $('#diskon').val(),
-                        total: $('#total').attr('data-value'),
-                        bayar: $('#bayar').attr('data-value'),
-                        kembalian: $('#kembali').attr('data-value'),
-                        model_pembayaran: $('select[name="model_pembayaran"] option:selected').val(),
-                        no_meja: $('input[name="no_meja"]').val(),
-                        details: details
-                    };
-
-
-
-                    $.ajax({
-                        url: "/api/kon/save",
-                        type: "POST",
-                        method: "POST",
-                        data: data,
-                        beforeSend: function() {
-                            // Show loading indicator here
-                            // You can use a library like SweetAlert or any other method to show a loading spinner
-                            // Example using SweetAlert
-                            Swal.fire({
-                                title: 'Please wait...',
-                                allowOutsideClick: false,
-                                didOpen: () => {
-                                    Swal.showLoading();
-                                }
-                            });
-                        },
-                        success: function(response) {
-                            console.log("success response");
-                            console.log(response);
-                            if (response.status == true) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Transaksi Berhasil',
-                                    text: response.message,
-                                    showConfirmButton: false,
-                                    timer: 1200,
-                                }).then(function() {
-                                    window.open("{{ url('/') }}/kasir/" + response.data.id, "_blank");
-                                    location.reload();
-                                });
-                            }
-                        },
-                        error: function(xhr, status, error) {
-                            console.log("error response");
-                            console.log(xhr.responseText);
-                            // Hide loading indicator here
-                            Swal.close();
-                            var errorResponse = JSON.parse(xhr.responseText);
-                            var errorMessage = errorResponse.message;
-                            // Show error alert
-                            // alert(errorMessage);
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Informasi',
-                                text: errorMessage,
-                                showConfirmButton: false,
-                                timer: 1200,
-                            }).then(function() {});
-                        },
-                        complete: function(response) {
-                            console.log("complete response " + response.message);
-                            // Hide loading indicator here
-                            Swal.close();
-                        }
-                    });
-
-
-
+                        });
+                    }
                 }
             }
+
+            let delayTimer;
+
+            function delay(element) {
+                let transactionId = element.value;
+                clearTimeout(delayTimer);
+                delayTimer = setTimeout(function() {
+                    getPesananOnlineById(transactionId);
+                }, 500); // Delay in milliseconds, adjust as needed
+            }
+
+            function showCartOnline(element) {
+                console.log(element);
+                // console.log(element);
+                let id = $(element).data('id');
+                console.log(id);
+                let cart = $('.cart-menu');
+                let isThere = false;
+                for (let i = 0; i < cart.length; i++) {
+                    if (id == $(cart[i]).data('id')) {
+                        isThere = true;
+                    }
+                }
+
+                if (!isThere) {
+                    let nama = element.menu.nama;
+                    let harga = element.menu.harga;
+                    let html = `<div class="cart-menu row align-items-center mt-2" data-id="${id}">
+                                <div class="col-md-4">
+                                    <p class="m-0 text-dark">${nama}</p>
+                                    <p class="m-0 text-secondary subtotal-item">${harga}</p>
+                                    <p class="d-none item-price">${harga}</p>
+                                </div>
+                                <div class="col-5 mb-2">
+                                        <p class="m-0">x<span class="qty">1</span></p>
+                                </div>
+                                <div class="col-3">
+                                </div>
+                                <div class="col-md-15 mt-1 mb-2">
+                                    <p class="m-0 text-dark">Catatan Menu</p>
+                                    <textarea name="keterangan" id="keterangan" style="width: 100%; resize: none;" cols="18" rows="1" readonly >${element.catatan !== null ? element.catatan : ''}</textarea>
+                                </div>
+                                <hr style="height: 2px">
+                            </div>`
+
+                    $('#cart').append(html)
+                    total();
+                    var bayar = document.getElementById('bayar');
+                    hitungPembayaran(bayar);
+                } else {
+                    let qty = $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html()
+                    $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html(parseInt(qty) + 1)
+                    subtotalPerItem(element, parseInt(qty) + 1)
+                    discountPerItem(element)
+                    total()
+                }
+            }
+
+            function getPesananOnlineById(transactionId) {
+                $.ajax({
+                    url: "/api/user/transaksi/online/" + transactionId,
+                    type: "get",
+                    method: "get",
+                    success: function(response) {
+                        var namaTampil = document.getElementById('nama_tampil');
+                        var dataDetail = response.data.detail_transaksi;
+                        var kodeTrInput = document.getElementById('kode_tr_online');
+                        kodeTrInput.value = response.data.kode_tr;
+
+                        namaTampil.textContent = response.data.customer.nama;
+                        var selectElement = document.getElementsByName("model_pembayaran")[0];
+
+                        var selectedValue = response.data.model_pembayaran;
+                        selectElement.value = selectedValue;
+                        for (let i = 0; i < dataDetail.length; i++) {
+                            showCartOnline(dataDetail[i]);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: 'Transaksi tidak ditemukan',
+                            showConfirmButton: false,
+                            timer: 2200,
+                        }).then(function() {});
+                    },
+                    complete: function(response) {
+                        console.log("complete response " + response.message);
+                    }
+                });
+
+            }
+
+
+            function bayarOnline(data) {
+                // Assuming you have jQuery library loaded
+
+                // Specify the API endpoint
+                var apiUrl = '/api/user/transaksi/online';
+
+                // Make the AJAX POST request
+                $.ajax({
+                    url: apiUrl,
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        total_harga: data.total_harga,
+                        total_bayar: data.total_bayar,
+                        kembalian: data.kembalian,
+                        no_meja: data.no_meja,
+                        kode_tr: data.kode_tr,
+                        model_pembayaran: data.model_pembayaran
+                    },
+                    beforeSend: function() {
+                        Swal.fire({
+                            title: 'Please wait...',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function(response) {
+                        // Handle the success response
+                        var kode_tr_online = document.getElementById('kode_tr_online');
+                        kode_tr_online.value = '';
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Transaksi Berhasil',
+                            text: response.message,
+                            showConfirmButton: false,
+                            timer: 1200,
+                        }).then(function() {
+                            window.open("{{ url('/') }}/kasir/" + response.data.kode_tr, "_blank");
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, textStatus, errorThrown) {
+                        var errorResponse = JSON.parse(xhr.responseText);
+                        var errorMessage = errorResponse.message;
+
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Informasi',
+                            text: errorMessage,
+                            showConfirmButton: false,
+                            timer: 1200
+                        }).then(function() {});
+                    }
+                });
+            }
+
+
 
 
 

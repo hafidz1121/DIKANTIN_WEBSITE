@@ -127,6 +127,9 @@
                                         <a href="/pelanggan" class="text-white fw-semibold">Customer</a>
                                     </li>
                                     <li>
+                                        <a href="/kurirku" class="text-white fw-semibold">Kurir</a>
+                                    </li>
+                                    <li>
                                         <a href="/penjualan" class="text-white fw-semibold">Penjualan</a>
                                     </li>
                                     <li>
@@ -239,12 +242,12 @@
                                             <span> Data Transaksi Online </span>
                                         </a>
                                     </li>
-                                    <li>
+                                    {{-- <li>
                                         <a href="{{ route('online_tanpakurir') }}" class="side-nav-link text-white fw-bold">
                                        
                                             <span> Transaksi Online Tanpa kurir</span>
                                         </a>
-                                    </li>
+                                    </li> --}}
                                     <li>
                                         <a href="{{ route('riwayat') }}" class="side-nav-link text-white fw-bold">
                                      
