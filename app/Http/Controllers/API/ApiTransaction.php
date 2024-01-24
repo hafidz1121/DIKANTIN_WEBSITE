@@ -219,108 +219,108 @@ class ApiTransaction extends Controller
     }
 
     // List Pesanan Pada Setiap Customer
-    // public function transaksiCustomer(Request $request)
-    // {
-    //     $dataDetailOrderan = $request->detail_orderan;
-    //     $token = $request->bearerToken();
-    //     $user = Customer::where('token', $token)->first();
-    //     $customer = $user->id_customer;
+    public function transaksiCustomer(Request $request)
+    {
+        $dataDetailOrderan = $request->detail_orderan;
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+        $customer = $user->id_customer;
 
-    //     $dataOrderan = $request->orderan;
-    //     $today = Carbon::now();
+        $dataOrderan = $request->orderan;
+        $today = Carbon::now();
 
-    //     $RandomNumber = rand(1000, 9999);
-    //     $kodeTr = "TRDKN" . $RandomNumber;
+        $RandomNumber = rand(1000, 9999);
+        $kodeTr = "TRDKN" . $RandomNumber;
 
-    //     $Transaksi = new Transaksi();
-    //     $Transaksi->kode_tr = $kodeTr;
-    //     $Transaksi->status_konfirm = "1";
-    //     $Transaksi->status_pesanan = "1";
-    //     $Transaksi->tanggal = $today;
-    //     $Transaksi->id_customer = $customer;
+        $Transaksi = new Transaksi();
+        $Transaksi->kode_tr = $kodeTr;
+        $Transaksi->status_konfirm = "1";
+        $Transaksi->status_pesanan = "1";
+        $Transaksi->tanggal = $today;
+        $Transaksi->id_customer = $customer;
 
-    //     // $Transaksi->id_kurir = $dataDetailOrderan['id_kurir'];
-    //     $Transaksi->total_bayar = $dataDetailOrderan['total_bayar'];
-    //     $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
-    //     $Transaksi->kembalian = $dataDetailOrderan['kembalian'];
-    //     $Transaksi->status_pengiriman = "proses";
-    //     // $Transaksi->bukti_pengiriman = $dataDetailOrderan['bukti_pengiriman'];
-    //     $Transaksi->no_meja = 0;
-    //     $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
-    //     $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
-    //     $Transaksi->expired_at = now()->addMinutes(1);
-    //     $Transaksi->save();
+        // $Transaksi->id_kurir = $dataDetailOrderan['id_kurir'];
+        $Transaksi->total_bayar = $dataDetailOrderan['total_bayar'];
+        $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
+        $Transaksi->kembalian = $dataDetailOrderan['kembalian'];
+        $Transaksi->status_pengiriman = "proses";
+        // $Transaksi->bukti_pengiriman = $dataDetailOrderan['bukti_pengiriman'];
+        $Transaksi->no_meja = 0;
+        $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
+        $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
+        $Transaksi->expired_at = now()->addMinutes(1);
+        $Transaksi->save();
 
-    //     foreach ($dataOrderan as $key => $value) {
-    //         $kantinMenu = Menu::find($value['kode_menu']);
-    //         $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
+        foreach ($dataOrderan as $key => $value) {
+            $kantinMenu = Menu::find($value['kode_menu']);
+            $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
 
-    //         $detail = new DetailTransaksi();
-    //         $hargaPokokMenu = Menu::where('id_menu', $value['kode_menu'])->first();
-    //         $detail->kode_tr = $kodeTr;
-    //         $detail->kode_menu = $value['kode_menu'];
-    //         $detail->QTY = $value['qty_barang'];
-    //         $detail->subtotal_hargapokok = $hargaPokokMenu->harga_pokok * $value['qty_barang'];
-    //         $detail->subtotal_bayar = $value['total_harga_barang'];
-    //         $detail->catatan = $value['catatan'];
-    //         $detail->status_konfirm = 'menunggu';
-    //         $detail->save();
-    //         $this->service->sendNotifToSpesidicToken(
-    //             $userKantin->token_fcm,
-    //             Notification::create('Pesanan Baru', 'Ada Pesanan Baru nih')
-    //             ,
-    //             [
-    //                 'detail' => $detail
-    //             ]
-    //         );
-    //     }
-    //     // send message to customer
-    //     return $this->sendMassage("Data berhasil di tambahkan", 200, true);
-    // }
+            $detail = new DetailTransaksi();
+            $hargaPokokMenu = Menu::where('id_menu', $value['kode_menu'])->first();
+            $detail->kode_tr = $kodeTr;
+            $detail->kode_menu = $value['kode_menu'];
+            $detail->QTY = $value['qty_barang'];
+            $detail->subtotal_hargapokok = $hargaPokokMenu->harga_pokok * $value['qty_barang'];
+            $detail->subtotal_bayar = $value['total_harga_barang'];
+            $detail->catatan = $value['catatan'];
+            $detail->status_konfirm = 'menunggu';
+            $detail->save();
+            $this->service->sendNotifToSpesidicToken(
+                $userKantin->token_fcm,
+                Notification::create('Pesanan Baru', 'Ada Pesanan Baru nih')
+                ,
+                [
+                    'detail' => $detail
+                ]
+            );
+        }
+        // send message to customer
+        return $this->sendMassage("Data berhasil di tambahkan", 200, true);
+    }
 
-    // public function transaksiCustomerOnlineDiTempat(Request $request)
-    // {
-    //     $dataDetailOrderan = $request->detail_orderan;
-    //     $token = $request->bearerToken();
-    //     $user = Customer::where('token', $token)->first();
-    //     $customer = $user->id_customer;
+    public function transaksiCustomerOnlineDiTempat(Request $request)
+    {
+        $dataDetailOrderan = $request->detail_orderan;
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+        $customer = $user->id_customer;
 
-    //     $dataOrderan = $request->orderan;
-    //     $today = Carbon::now();
+        $dataOrderan = $request->orderan;
+        $today = Carbon::now();
 
-    //     $RandomNumber = rand(1000, 9999);
-    //     $kodeTr = "TRDKN" . $RandomNumber;
+        $RandomNumber = rand(1000, 9999);
+        $kodeTr = "TRDKN" . $RandomNumber;
 
-    //     $Transaksi = new Transaksi();
-    //     $Transaksi->kode_tr = $kodeTr;
-    //     $Transaksi->tanggal = $today;
-    //     $Transaksi->id_customer = $customer;
-    //     $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
-    //     $Transaksi->total_bayar = 0;
-    //     $Transaksi->kembalian = 0;
-    //     $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
-    //     // $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
-    //     $Transaksi->expired_at = now()->addMinutes(1);
-    //     $Transaksi->save();
+        $Transaksi = new Transaksi();
+        $Transaksi->kode_tr = $kodeTr;
+        $Transaksi->tanggal = $today;
+        $Transaksi->id_customer = $customer;
+        $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
+        $Transaksi->total_bayar = 0;
+        $Transaksi->kembalian = 0;
+        $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
+        // $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
+        $Transaksi->expired_at = now()->addMinutes(1);
+        $Transaksi->save();
 
-    //     foreach ($dataOrderan as $key => $value) {
-    //         $kantinMenu = Menu::find($value['kode_menu']);
-    //         $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
+        foreach ($dataOrderan as $key => $value) {
+            $kantinMenu = Menu::find($value['kode_menu']);
+            $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
 
-    //         $detail = new DetailTransaksi();
-    //         $hargaPokokMenu = Menu::where('id_menu', $value['kode_menu'])->first();
-    //         $detail->kode_tr = $kodeTr;
-    //         $detail->kode_menu = $value['kode_menu'];
-    //         $detail->QTY = $value['qty_barang'];
-    //         $detail->subtotal_hargapokok = $hargaPokokMenu->harga_pokok * $value['qty_barang'];
-    //         $detail->subtotal_bayar = $value['total_harga_barang'];
-    //         $detail->catatan = $value['catatan'];
-    //         $detail->status_konfirm = 'menunggu';
-    //         $detail->save();
-    //     }
-    //     // send message to customer
-    //     return $this->sendMassage("Data berhasil di tambahkan", 200, true);
-    // }
+            $detail = new DetailTransaksi();
+            $hargaPokokMenu = Menu::where('id_menu', $value['kode_menu'])->first();
+            $detail->kode_tr = $kodeTr;
+            $detail->kode_menu = $value['kode_menu'];
+            $detail->QTY = $value['qty_barang'];
+            $detail->subtotal_hargapokok = $hargaPokokMenu->harga_pokok * $value['qty_barang'];
+            $detail->subtotal_bayar = $value['total_harga_barang'];
+            $detail->catatan = $value['catatan'];
+            $detail->status_konfirm = 'menunggu';
+            $detail->save();
+        }
+        // send message to customer
+        return $this->sendMassage("Data berhasil di tambahkan", 200, true);
+    }
 
     public function pesananBelumBayar(Request $request)
     {
