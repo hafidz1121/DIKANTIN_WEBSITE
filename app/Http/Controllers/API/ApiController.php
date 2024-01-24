@@ -711,7 +711,7 @@ class ApiController extends Controller
                         $kantinData->total_saldo += $subTotal;
                         $kantinData->save();
                     }
-                    $kurirToken->total_saldo += 3000;
+                    $kurirToken->total_saldo += 2000;
                     $kurirToken->save();
 
                     if (isset($kantinData->fcm_token)) {
