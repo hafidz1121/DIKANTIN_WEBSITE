@@ -125,10 +125,10 @@ class ApiMenuController extends Controller
         if ($request->segment(4)) {
             $menu_food = Menu::leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->select('menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'kantin.nama as nama_kantin', 'menu.diskon', 'menu.created_at', 'menu.updated_at')
-                ->where('nama', 'LIKE', '%' . $request->segment(4) . '%')
-                ->where('kategori', 'makanan')
-                ->where('status_stok', 'ada')
-                ->where('diskon', null)
+                ->where('menu.nama', 'LIKE', '%' . $request->segment(4) . '%')
+                ->where('menu.kategori', 'makanan')
+                ->where('menu.status_stok', 'ada')
+                ->where('menu.diskon', null)
                 ->get()->toArray();
 
             shuffle($menu_food);
@@ -149,10 +149,10 @@ class ApiMenuController extends Controller
         if ($request->segment(4)) {
             $menu_drink = Menu::leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->select('menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'kantin.nama as nama_kantin', 'menu.diskon', 'menu.created_at', 'menu.updated_at')
-                ->where('nama', 'LIKE', $request->segment(4) . '%')
-                ->where('kategori', 'minuman')
-                ->where('status_stok', 'ada')
-                ->where('diskon', null)
+                ->where('menu.nama', 'LIKE', $request->segment(4) . '%')
+                ->where('menu.kategori', 'minuman')
+                ->where('menu.status_stok', 'ada')
+                ->where('menu.diskon', null)
                 ->get()->toArray();
 
             shuffle($menu_drink);
