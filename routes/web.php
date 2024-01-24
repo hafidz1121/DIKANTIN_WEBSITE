@@ -7,6 +7,7 @@ use App\Http\Controllers\GedungCotroller;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\KeuanganController;
+use App\Http\Controllers\KurirController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LaporanKurirController;
 use App\Http\Controllers\MenuController;
@@ -162,6 +163,10 @@ Route::get('/kurirr', [LaporanKurirController::class, 'index']);
 Route::post('/kurirr/export', [LaporanKurirController::class, 'export'])->name('kurir-excel');
 
 Route::get('/cekOnkirKurir/cetak/{tglMulai}/{tglSelesai}', [LaporanKurirController::class, 'cekOnkirKurir']);
+
+Route::get('/kurirku', [KurirController::class, 'index']);
+Route::post('/ubahsemuaongkir', [KurirController::class, 'ubahSemuaOngkir'])->name("ubahSemuaOngkir");
+Route::delete('/kurir/{id}', [KurirController::class, 'destroy']);
 
 Route::get('/gedungAll', [GedungCotroller::class, 'index']);
 Route::post('/tambah_gedung', [GedungCotroller::class, 'tambah_gedung'])->name('barang.tambahbarang');

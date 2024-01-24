@@ -127,6 +127,9 @@
                                         <a href="/pelanggan" class="text-white fw-semibold">Customer</a>
                                     </li>
                                     <li>
+                                        <a href="/kurirku" class="text-white fw-semibold">Kurir</a>
+                                    </li>
+                                    <li>
                                         <a href="/penjualan" class="text-white fw-semibold">Penjualan</a>
                                     </li>
                                     <li>
