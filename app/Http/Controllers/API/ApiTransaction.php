@@ -225,12 +225,13 @@ class ApiTransaction extends Controller
         $now = Carbon::now();
         $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
         if ($now->isAfter($threePM)) {
-           return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore" , 400);
+            return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore", 400);
         }
         $dataDetailOrderan = $request->detail_orderan;
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
         $customer = $user->id_customer;
+        $totalOngkir = Kurir::select('total_biaya_kurir')->where('id_kurir', 3219)->first();
 
         $dataOrderan = $request->orderan;
         $today = Carbon::now();
@@ -253,7 +254,7 @@ class ApiTransaction extends Controller
         // $Transaksi->bukti_pengiriman = $dataDetailOrderan['bukti_pengiriman'];
         $Transaksi->no_meja = 0;
         $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
-        $Transaksi->total_biaya_kurir = 3000; // set 300 pada setiap 1 transaksi online
+        $Transaksi->total_biaya_kurir = $totalOngkir->total_biaya_kurir; // set 300 pada setiap 1 transaksi online
         $Transaksi->expired_at = now()->addMinutes(1);
         $Transaksi->save();
 
@@ -352,7 +353,7 @@ class ApiTransaction extends Controller
                 $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
                 $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
 
-                
+
                 $kode_tr = $value['kode_tr'];
 
                 $status = null;
@@ -405,7 +406,7 @@ class ApiTransaction extends Controller
                 $kode_tr = $value['kode_tr'];
                 $value['total_bayar'] = $value['total_harga'] + $value['total_biaya_kurir'];
                 $value['total_harga'] = $value['total_harga'] + $value['total_biaya_kurir'];
-                
+
                 $status = null;
 
                 if ($status_konfirm == '1' && $status_pesanan == '1' && $status_pengiriman == 'proses') {
