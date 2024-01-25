@@ -43,7 +43,7 @@
                     <div>
                         {{-- <h3 class="fs-2">12</h3> --}}
                         {{-- <h3 class="fs-2">{{ \App\Models\Detail_penjualan::getTotalMenuByTanggal('2023-04-06') }}</h3> --}}
-                        <h3 class="fs-2">{{ number_format($saldoQris) }}</h3>
+                        <h3 class="fs-2">{{ number_format($qriss) }}</h3>
                         <p class="fs-5">Total Saldo Qris Hari Ini</p>
                     </div>
                 </div>
