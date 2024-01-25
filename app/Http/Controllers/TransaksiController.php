@@ -48,7 +48,7 @@ class TransaksiController extends Controller
         // Menghitung subtotal_harga untuk setiap menu yang dikelompokkan berdasarkan kantin
         $subtotalPerKantin = $pesanann->detailTransaksi->groupBy('menu.id_kantin')
             ->map(function ($detailTransaksiGroup) {
-                return $detailTransaksiGroup->sum('subtotal_harga');
+                return $detailTransaksiGroup->sum('subtotal_hargapokok');
             });
 
         // Menambahkan hasil penjumlahan subtotal_harga ke saldo yang sudah ada pada setiap kantin
