@@ -687,7 +687,6 @@ class ApiController extends Controller
             // return $this->sendMassage('status konfirm = 2, status pesanan = 3, status pengiriman = kirim', 400, true);
         } elseif ($kode == '4') {
             $kode_tr = $transaksi->kode_tr;
-            // return $kode_tr;
             $statusPesanan = $transaksi->status_pesanan;
             $statusKonfirm = $transaksi->status_konfirm;
             $idKurir = $transaksi->id_kurir;
@@ -696,6 +695,9 @@ class ApiController extends Controller
             $kurirToken = Kurir::where('token', $kurir)->first();
             $kurir2 = $idKurir2->id_kurir; // sementara bolo
             $kantinData = User::where('id_kantin', $kantin)->first();
+            $totalOngkir = Kurir::select('total_biaya_kurir')->where('id_kurir', $idKurir)->first();
+            // dd($totalOngkir->total_biaya_kurir);
+
             if ($kode_tr == $kodeTransaksi) {
                 if ($idKurir == $kurir2 && $statusKonfirm == '2' && $statusPesanan == '3') {
                     Transaksi::where('kode_tr', $kodeTransaksi)->update([
@@ -711,7 +713,7 @@ class ApiController extends Controller
                         $kantinData->total_saldo += $subTotal;
                         $kantinData->save();
                     }
-                    $kurirToken->total_saldo += 2000;
+                    $kurirToken->total_saldo += $totalOngkir->total_biaya_kurir;
                     $kurirToken->save();
 
                     if (isset($kantinData->fcm_token)) {
