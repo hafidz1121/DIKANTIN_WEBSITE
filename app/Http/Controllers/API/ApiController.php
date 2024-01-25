@@ -659,8 +659,8 @@ class ApiController extends Controller
             $kode_tr = $transaksi->kode_tr;
             $statusPesanan = $transaksi->status_pesanan;
             $statusKonfirm = $transaksi->status_konfirm;
-
             $idKurir = $transaksi->id_kurir;
+
             $idKurir2 = Kurir::select('id_kurir')->where('token', $kurir)->first(); // sementara bolo
             $kurir2 = $idKurir2->id_kurir; // sementara bolo
 

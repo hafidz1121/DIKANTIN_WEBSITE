@@ -39,22 +39,19 @@
                             <td>Rp {{ number_format($item->total_bayar) }}</td>
                             <td>Rp {{ number_format($item->kembalian) }}</td>
                             <td class="text-center"> {{ $item->status_pengiriman }}</td>
-                            @if (($item->status_konfirm == 2)&& ($item->status_pengiriman == "terima"))
-                      
+                            @if ($item->status_konfirm == 2 && $item->status_pengiriman == 'terima')
                                 <td><button type="button" class="btn btn sm btn-warning" data-bs-toggle="modal"
                                         data-bs-target="#exampleModal" onclick="edit({{ $item }})">
                                         Belum Terkonfirmasi
                                     </button></td>
-                            @elseif(($item->status_konfirm == 2)&& ($item->status_pengiriman == "kirim"))
+                            @elseif($item->status_konfirm == 2 && $item->status_pengiriman == 'kirim')
                                 <td><button class="btn btn-sm btn-warning"disabled> Belum Terkonfirmasi</button></td>
-                                @elseif(($item->status_konfirm == 3)&& ($item->status_pengiriman == "terima"))
-                                <td><button class="btn btn-sm btn-success"disabled>  Terkonfirmasi</button></td>
-                                @elseif(($item->status_konfirm == 1)&& ($item->status_pengiriman == "proses"))
-                                <td><button class="btn btn-sm btn-warning"disabled>  Belum Terkonfirmasi</button></td>
-                                @elseif(($item->status_konfirm == 2)&& ($item->status_pengiriman == "proses"))
-                                <td><button class="btn btn-sm btn-warning"disabled>  Belum Terkonfirmasi</button></td>
-                                
-                            
+                            @elseif($item->status_konfirm == 3 && $item->status_pengiriman == 'terima')
+                                <td><button class="btn btn-sm btn-success"disabled> Terkonfirmasi</button></td>
+                            @elseif($item->status_konfirm == 1 && $item->status_pengiriman == 'proses')
+                                <td><button class="btn btn-sm btn-warning"disabled> Belum Terkonfirmasi</button></td>
+                            @elseif($item->status_konfirm == 2 && $item->status_pengiriman == 'proses')
+                                <td><button class="btn btn-sm btn-warning"disabled> Belum Terkonfirmasi</button></td>
                             @endif
                             <td>
                                 <div class="d-flex align-items-center gap-1">
@@ -87,12 +84,12 @@
                     <form action="/konfirmasi_pesanankurir" method="post">
                         @csrf
                         <input type="hidden"id="id" name="kode_tr">
-                    
+
                         <div class="form-group mb-3">
                             <label class=" col-form-label">Konfirmasi Uang Pesanan dari kurir</label>
                             <select class="form-select" id="exampleSelect"name="status_konfirm">
                                 <option value="3">Konfirmasi</option>
-                         
+
                                 <!-- Tambahkan opsi sesuai kebutuhan -->
                             </select>
                         </div>
@@ -106,13 +103,13 @@
             </div>
         </div>
     </div>
-<script>
-      function edit(data) {
+    <script>
+        function edit(data) {
             console.log(data);
-            document.getElementById("id").value=data.kode_tr;
+            document.getElementById("id").value = data.kode_tr;
 
         }
-</script>
+    </script>
 @endsection
 
 @push('script')
