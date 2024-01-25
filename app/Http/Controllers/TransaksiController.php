@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DetailTransaksi;
+use App\Models\Kantin;
 use App\Models\Menu;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
@@ -40,9 +41,27 @@ class TransaksiController extends Controller
         $pesanan = Transaksi::where('kode_tr', $id)->first();
 
         $pesanan->update($data);
+        $pesanann = Transaksi::with(['detail_transaksi.menu.Kantin'])
+            ->where('kode_tr', $id)
+            ->first();
+
+        // Menghitung subtotal_harga untuk setiap menu yang dikelompokkan berdasarkan kantin
+        $subtotalPerKantin = $pesanann->detailTransaksi->groupBy('menu.id_kantin')
+            ->map(function ($detailTransaksiGroup) {
+                return $detailTransaksiGroup->sum('subtotal_hargapokok');
+            });
+
+        // Menambahkan hasil penjumlahan subtotal_harga ke saldo yang sudah ada pada setiap kantin
+        foreach ($subtotalPerKantin as $id_kantin => $subtotal) {
+            $kantin = Kantin::find($id_kantin);
+            $kantin->saldo += $subtotal;
+            $kantin->save();
+        }
+
+        // $subtotalPerKantin berisi penjumlahan subtotal_harga untuk setiap kantin
+        // Saldo pada setiap kantin sudah diperbarui dengan penjumlahan subtotal_harga
         Alert::success('Success', 'Berhasil Konfirmasi Pesanan');
         return back();
-
     }
     public function riwayat_trs()
     {
@@ -171,5 +190,4 @@ class TransaksiController extends Controller
         }
         return back()->withErrors('Kode transaksi tidak ditemukan');
     }
-
 }
