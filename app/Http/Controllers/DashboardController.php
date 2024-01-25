@@ -291,11 +291,38 @@ foreach ($kantin as $key) {
             ->where('transaksi.status_pengiriman', '=', 'terima')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
+        $sumTotalq= DB::table('detail_transaksi')
+            ->selectRaw('
+                SUM(IF(
+                    menu.diskon IS NULL OR menu.diskon = 0,
+                    detail_transaksi.subtotal_bayar,
+                    detail_transaksi.subtotal_bayar - (menu.diskon / 100 * detail_transaksi.subtotal_bayar)
+                )) AS total
+            ')
+            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran","qris")
+            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+            ->value('total');
+        $sumTotalPokokq = DB::table('detail_transaksi')
+            ->selectRaw('
+                SUM(IF(
+                    menu.diskon IS NULL OR menu.diskon = 0,
+                    detail_transaksi.subtotal_hargapokok,
+                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+                )) AS total_pokok
+            ')
+            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran","qris")
+            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+            ->value('total_pokok');
         $pendapatan_seluruh = $sumTotal - $sumTotalPokok;
+        
         $komisi_jti = $pendapatan_seluruh * (45 / 100);
         $komisi_dwp = $pendapatan_seluruh * (55 / 100);      
 
-
+$qriss=$sumTotalq-$sumTotalPokokq;
         $saldoQris = Transaksi::where('status_pesanan' , '<>' , null)->where('status_konfirm' , '<>' , null)->where('model_pembayaran' , 'qris')->whereDate('created_at' , Carbon::now())->sum('total_harga');
      
         // dd($sumTotal);
@@ -309,6 +336,7 @@ foreach ($kantin as $key) {
             'komisi_jti' => $komisi_jti,
             'komisi_dwp' => $komisi_dwp,
             'Total_ongkir' => $Total_ongkir,
+            'qriss' => $qriss,
             'pendapatan_kantin' => $pendapatan_kantin,
             'saldoQris' => $saldoQris,
             // 'kantin1' => $pendapatan_kantin1,

@@ -28,7 +28,12 @@
                             <td>{{ $item->created_at }}</td>
                             <td> {{ auth()->user()->name }} </td>
                             <td>{{ $item->kode_tr }}</td>
+                            @if ($item->Customer)
                             <td>{{ $item->Customer->nama }}</td>
+                        @else
+                            <td></td>
+                        @endif
+                           
                             <td>{{ $item->total_biaya_kurir }}</td>
                             <td>Rp {{ number_format($item->total_harga) }}</td>
                             <td>Rp {{ number_format($item->total_bayar) }}</td>

@@ -104,7 +104,7 @@
                         <tr>
                         
                             <th colspan="11"></th>
-                            <th>Total Penndapatan</th>
+                            <th>Total Pendapatan</th>
                             <th>Rp {{ number_format($pendapatan) }}</th>
 
                         </tr>
@@ -123,8 +123,8 @@
                     @if ($jumlah != null)
                         <tr>
                             <th colspan="11">Total</th>
-                            <th>Rp {{ number_format($sumTotal) }}</th>
                             <th>Rp {{ number_format($sumTotalPokok) }}</th>
+                            <th>Rp {{ number_format($sumTotal) }}</th>
                         </tr>
                     @endif
 
