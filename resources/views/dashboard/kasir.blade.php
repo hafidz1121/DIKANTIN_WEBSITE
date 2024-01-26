@@ -427,9 +427,10 @@
 
             function total() {
                 let cart = $('.cart-menu');
+                console.log(cart);
                 let total = 0;
                 for (let i = 0; i < cart.length; i++) {
-                    total += parseInt($(cart[i]).find('.subtotal-item').html())
+                    total += parseInt($(cart[i]).find('.subtotal-item ').html())
                 }
 
 
@@ -586,6 +587,7 @@
                     }
                     var selectElement = document.getElementsByName("model_pembayaran")[0];
                     var selectedValue = selectElement.value;
+                    let diskon = document.getElementById('diskon').value;
                     var transactionData = {
                         total_harga: parseInt(totalString),
                         total_bayar: parseInt(totalBayarString),
@@ -593,6 +595,7 @@
                         no_meja: inputNoMeja.value,
                         kode_tr: kode_tr_online.value,
                         model_pembayaran: selectedValue,
+                        diskon : diskon
                     };
                     bayarOnline(transactionData);
                 } else {
@@ -820,8 +823,8 @@
                 }, 500); // Delay in milliseconds, adjust as needed
             }
 
-            function showCartOnline(element) {
-                console.log(element);
+            function showCartOnline(element , transaksi) {
+                
                 // console.log(element);
                 let id = $(element).data('id');
                 console.log(id);
@@ -840,7 +843,7 @@
                     let html = `<div class="cart-menu row align-items-center mt-2" data-id="${id}">
                                 <div class="col-md-4">
                                     <p class="m-0 text-dark">${nama}</p>
-                                    <p class="m-0 text-secondary subtotal-item">${harga}</p>
+                                    <p class="m-0 text-secondary subtotal-item-online">${harga}</p>
                                     <p class="d-none item-price">${harga}</p>
                                 </div>
                                 <div class="col-5 mb-2">
@@ -856,9 +859,9 @@
                             </div>`
 
                     $('#cart').append(html)
-                    total();
-                    var bayar = document.getElementById('bayar');
-                    hitungPembayaran(bayar);
+                    totalOnline(transaksi.total_harga);
+                    // var bayar = document.getElementById('bayar');
+                    // hitungPembayaran(bayar);
                 } else {
                     let qty = $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html()
                     $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html(parseInt(qty) + 1)
@@ -867,6 +870,24 @@
                     total()
                 }
             }
+
+
+            function totalOnline(totalHarga){
+                let cart = $('.cart-menu');
+                console.log(cart);
+                let total = 0;
+
+
+
+                $('input#subtotal').attr("data-value", totalHarga)
+                let diskon = document.getElementById('diskon');
+                allDiscount(diskon);
+
+                // hitungPembayaran(document.getElementById('bayar'));
+                $('input#subtotal').val(formatRupiah(totalHarga))
+                
+            }
+
 
             function getPesananOnlineById(transactionId) {
                 $.ajax({
@@ -885,7 +906,7 @@
                         var selectedValue = response.data.model_pembayaran;
                         selectElement.value = selectedValue;
                         for (let i = 0; i < dataDetail.length; i++) {
-                            showCartOnline(dataDetail[i]);
+                            showCartOnline(dataDetail[i] , response.data);
                         }
                     },
                     error: function(xhr, status, error) {
@@ -922,7 +943,8 @@
                         kembalian: data.kembalian,
                         no_meja: data.no_meja,
                         kode_tr: data.kode_tr,
-                        model_pembayaran: data.model_pembayaran
+                        model_pembayaran: data.model_pembayaran,
+                        diskon : data.diskon
                     },
                     beforeSend: function() {
                         Swal.fire({
