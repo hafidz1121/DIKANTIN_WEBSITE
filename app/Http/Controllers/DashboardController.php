@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     function __construct()
     {
-       
+
     }
     public function index()
     {
@@ -76,8 +76,8 @@ class DashboardController extends Controller
             $tmp = [
                 'total' => $value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok,
                 'bulan' => $value->bulan,
-                "tefa"=> ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok)*((45 / 100)),
-                "dwp"=> ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok)*((55 / 100))
+                "tefa" => ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok) * ((45 / 100)),
+                "dwp" => ($value->total - (int) $jumlah_pendapatan_pokok[$key]->total_pokok) * ((55 / 100))
             ];
             array_push($pendapatan, $tmp);
         }
@@ -106,12 +106,12 @@ class DashboardController extends Controller
         // Gunakan label yang sudah diubah format namanya pada grafik
         // $label = $nama_bulan;
         // $label = array_column($pendapatan, 'bulan');
-$pendapatan_perkantin=[];
-$kantin=Kantin::all();
+        $pendapatan_perkantin = [];
+        $kantin = Kantin::all();
 
-foreach ($kantin as $key) {
-    $pendapatan_kantin = DB::table('detail_transaksi')
-    ->selectRaw('
+        foreach ($kantin as $key) {
+            $pendapatan_kantin = DB::table('detail_transaksi')
+                ->selectRaw('
         SUM(IF(
             menu.diskon IS NULL OR menu.diskon = 0,
             detail_transaksi.subtotal_hargapokok,
@@ -119,16 +119,16 @@ foreach ($kantin as $key) {
         )) AS total,
         menu.id_kantin,kantin.nama as nama_kantin
     ')
-    ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-    ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-    ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
-    ->where('transaksi.status_pengiriman', '=', 'terima')
-    ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-    ->groupBy('menu.id_kantin')
-    ->get();
+                ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+                ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+                ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
+                ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+                ->groupBy('menu.id_kantin')
+                ->get();
 
-}
-// dd($pendapatan_kantin);
+        }
+        // dd($pendapatan_kantin);
 
 
         $pendapatan_kantin1 = DB::table('detail_transaksi')
@@ -291,7 +291,7 @@ foreach ($kantin as $key) {
             ->where('transaksi.status_pengiriman', '=', 'terima')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
-        $sumTotalq= DB::table('detail_transaksi')
+        $sumTotalq = DB::table('detail_transaksi')
             ->selectRaw('
                 SUM(IF(
                     menu.diskon IS NULL OR menu.diskon = 0,
@@ -301,7 +301,7 @@ foreach ($kantin as $key) {
             ')
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran","qris")
+            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran", "qris")
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total');
         $sumTotalPokokq = DB::table('detail_transaksi')
@@ -314,17 +314,17 @@ foreach ($kantin as $key) {
             ')
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran","qris")
+            ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran", "qris")
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
         $pendapatan_seluruh = $sumTotal - $sumTotalPokok;
-        
-        $komisi_jti = $pendapatan_seluruh * (45 / 100);
-        $komisi_dwp = $pendapatan_seluruh * (55 / 100);      
 
-$qriss=$sumTotalq-$sumTotalPokokq;
-        $saldoQris = Transaksi::where('status_pesanan' , '<>' , null)->where('status_konfirm' , '<>' , null)->where('model_pembayaran' , 'qris')->whereDate('created_at' , Carbon::now())->sum('total_harga');
-     
+        $komisi_jti = $pendapatan_seluruh * (45 / 100);
+        $komisi_dwp = $pendapatan_seluruh * (55 / 100);
+
+        // $qriss=$sumTotalq-$sumTotalPokokq;
+        $saldoQris = Transaksi::where('status_pesanan', '<>', null)->where('status_konfirm', '<>', null)->where('model_pembayaran', 'qris')->whereDate('created_at', Carbon::now())->sum('total_harga');
+
         // dd($sumTotal);
 
         return view('dashboard.index', [
@@ -336,7 +336,6 @@ $qriss=$sumTotalq-$sumTotalPokokq;
             'komisi_jti' => $komisi_jti,
             'komisi_dwp' => $komisi_dwp,
             'Total_ongkir' => $Total_ongkir,
-            'qriss' => $qriss,
             'pendapatan_kantin' => $pendapatan_kantin,
             'saldoQris' => $saldoQris,
             // 'kantin1' => $pendapatan_kantin1,

@@ -696,7 +696,6 @@ class ApiController extends Controller
             $kurir2 = $idKurir2->id_kurir; // sementara bolo
             $kantinData = User::where('id_kantin', $kantin)->first();
             $totalOngkir = Kurir::select('total_biaya_kurir')->where('id_kurir', $idKurir)->first();
-            // dd($totalOngkir->total_biaya_kurir);
 
             if ($kode_tr == $kodeTransaksi) {
                 if ($idKurir == $kurir2 && $statusKonfirm == '2' && $statusPesanan == '3') {
@@ -705,16 +704,7 @@ class ApiController extends Controller
                         'status_pengiriman' => 'terima',
                         'bukti_pengiriman' => 'Done'
                     ]);
-                    $detailTransaksiKantin = DetailTransaksi::where('kode_tr', $kodeTransaksi)->with('menu')->get();
-                    foreach ($detailTransaksiKantin as $key => $value) {
-                        # code...
-                        $subTotal = $value->subtotal_hargapokok;
-                        $kantinData = $value->menu->kantin;
-                        $kantinData->total_saldo += $subTotal;
-                        $kantinData->save();
-                    }
-                    $kurirToken->total_saldo += $totalOngkir->total_biaya_kurir;
-                    $kurirToken->save();
+
 
                     if (isset($kantinData->fcm_token)) {
                         $this->service->sendNotifToSpesidicToken($kantinData->fcm_token, Notification::create("Pesanan Diterima", "Pesananmu Sudah diterima oleh customer"), [
