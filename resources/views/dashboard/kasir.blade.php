@@ -836,6 +836,7 @@
                 if (!isThere) {
                     let nama = element.menu.nama;
                     let harga = element.menu.harga;
+
                     let html = `<div class="cart-menu row align-items-center mt-2" data-id="${id}">
                                 <div class="col-md-4">
                                     <p class="m-0 text-dark">${nama}</p>
@@ -843,7 +844,7 @@
                                     <p class="d-none item-price">${harga}</p>
                                 </div>
                                 <div class="col-5 mb-2">
-                                        <p class="m-0">x<span class="qty">1</span></p>
+                                        <p class="m-0">x<span class="qty">${element.QTY}</span></p>
                                 </div>
                                 <div class="col-3">
                                 </div>

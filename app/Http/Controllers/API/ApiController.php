@@ -441,13 +441,6 @@ class ApiController extends Controller
                             'status_konfirm' => $konfirm_status,
                         ]);
                         $detailTransaksi = DetailTransaksi::where('kode_menu', $kodeMenu)->where('kode_tr', $kodeTransaksi)->get();
-                        foreach ($detailTransaksi as $key => $value) {
-                            # code...
-                            $subTotal = $value->subtotal_hargapokok;
-                            $kantinData = $value->menu->kantin;
-                            $kantinData->total_saldo += $subTotal;
-                            $kantinData->save();
-                        }
                     } else {
                         return $this->sendMassage('Anda sudah memproses pesanan', 400, false);
                     }
