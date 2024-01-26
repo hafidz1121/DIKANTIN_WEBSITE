@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DetailTransaksi;
 use App\Models\Kantin;
+use App\Models\Kurir;
 use App\Models\Menu;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
@@ -41,9 +42,12 @@ class TransaksiController extends Controller
         $pesanan = Transaksi::where('kode_tr', $id)->first();
 
         $pesanan->update($data);
-        $pesanann = Transaksi::with(['detail_transaksi.menu.Kantin'])
+        $pesanann = Transaksi::with(['detail_transaksi.menu.Kantin', 'kurir'])
             ->where('kode_tr', $id)
             ->first();
+
+
+
 
         // Periksa apakah $pesanann tidak null dan detailTransaksi sudah dimuat
         if ($pesanann && $pesanann->detail_transaksi) {
@@ -61,6 +65,12 @@ class TransaksiController extends Controller
                     $kantin->save();
                 }
             }
+
+
+            $kurir = Kurir::find($pesanan->id_kurir);
+
+            $kurir->total_saldo = $kurir->total_saldo + $kurir->total_biaya_kurir;
+            $kurir->save();
         } else {
             // Tangani kasus di mana $pesanann atau $pesanann->detailTransaksi adalah null
             // Anda dapat mencatat kesalahan, mengembalikan respons, atau menanganinya berdasarkan logika aplikasi Anda.
