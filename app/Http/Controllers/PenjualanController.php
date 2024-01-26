@@ -126,7 +126,7 @@ class PenjualanController extends Controller
         $kembalian = $request->kembalian;
         $model_pembayaran = $request->model_pembayaran;
         $noMeja = $request->no_meja;
-
+        $diskon = $request->diskon;
         $checkNoMeja = Transaksi::where('no_meja', $noMeja)->get();
         foreach ($checkNoMeja as $key => $value) {
             # code...
@@ -156,6 +156,7 @@ class PenjualanController extends Controller
         $Transaksi->no_meja = $noMeja;
         $Transaksi->expired_at = now()->addMinutes(1);
         $Transaksi->total_biaya_kurir = $totalBiayaKurir;
+        $Transaksi->diskon = $diskon;
 
         $Transaksi->save();
         foreach ($dataDetailOrderan as $key => $value) {

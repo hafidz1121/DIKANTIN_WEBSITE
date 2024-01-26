@@ -45,17 +45,27 @@ class TransaksiController extends Controller
             ->where('kode_tr', $id)
             ->first();
 
-        // Menghitung subtotal_harga untuk setiap menu yang dikelompokkan berdasarkan kantin
-        $subtotalPerKantin = $pesanann->detailTransaksi->groupBy('menu.id_kantin')
-            ->map(function ($detailTransaksiGroup) {
-                return $detailTransaksiGroup->sum('subtotal_hargapokok');
-            });
+        // Periksa apakah $pesanann tidak null dan detailTransaksi sudah dimuat
+        if ($pesanann && $pesanann->detail_transaksi) {
+            // Menghitung subtotal_harga untuk setiap menu yang dikelompokkan berdasarkan kantin
+            $subtotalPerKantin = $pesanann->detail_transaksi->groupBy('menu.id_kantin')
+                ->map(function ($detailTransaksiGroup) {
+                    return $detailTransaksiGroup->sum('subtotal_hargapokok');
+                });
 
-        // Menambahkan hasil penjumlahan subtotal_harga ke saldo yang sudah ada pada setiap kantin
-        foreach ($subtotalPerKantin as $id_kantin => $subtotal) {
-            $kantin = Kantin::find($id_kantin);
-            $kantin->saldo += $subtotal;
-            $kantin->save();
+            // Menambahkan hasil penjumlahan subtotal_harga ke saldo yang sudah ada pada setiap kantin
+            foreach ($subtotalPerKantin as $id_kantin => $subtotal) {
+                $kantin = Kantin::find($id_kantin);
+                if ($kantin) {
+                    $kantin->total_saldo += $subtotal;
+                    $kantin->save();
+                }
+            }
+        } else {
+            // Tangani kasus di mana $pesanann atau $pesanann->detailTransaksi adalah null
+            // Anda dapat mencatat kesalahan, mengembalikan respons, atau menanganinya berdasarkan logika aplikasi Anda.
+            // Contoh:
+            return response()->json(['error' => 'Transaksi atau detail tidak ditemukan.'], 404);
         }
 
         // $subtotalPerKantin berisi penjumlahan subtotal_harga untuk setiap kantin

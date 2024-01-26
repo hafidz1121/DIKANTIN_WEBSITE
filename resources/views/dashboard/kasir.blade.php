@@ -302,7 +302,6 @@
             }
 
             function showCart(element) {
-                console.log(element);
                 // console.log(element);
                 let id = $(element).data('id');
                 console.log(id);
@@ -433,17 +432,24 @@
                     total += parseInt($(cart[i]).find('.subtotal-item').html())
                 }
 
+
                 $('input#subtotal').attr("data-value", total)
+                let diskon = document.getElementById('diskon');
+                allDiscount(diskon);
+
+                hitungPembayaran(document.getElementById('bayar'));
                 $('input#subtotal').val(formatRupiah(total))
             }
 
             function allDiscount(element) {
                 let discount = $(element).val();
                 let subtotal = $('input#subtotal').attr('data-value')
-
-                let totalDiscount = Math.ceil((discount / 100) * subtotal);
-                $('input#total').val(formatRupiah(subtotal - totalDiscount));
-                $('input#total').attr('data-value', (subtotal - totalDiscount));
+                if (parseInt(discount) > parseInt(subtotal)) {
+                    alert("diskon terlalu besar");
+                    return;
+                }
+                $('input#total').val(formatRupiah(subtotal - discount));
+                $('input#total').attr('data-value', (subtotal - discount));
             }
 
             function hitungPembayaran(element) {
@@ -458,10 +464,11 @@
                     bayar = digitOnly;
                     subtotal = $('input#subtotal').attr('data-value');
                     kembalian = bayar - subtotal;
+
                     $('#total').val(formatRupiah(subtotal));
                     $('#total').attr('data-value', subtotal);
                     $('#kembali').attr('data-value', kembalian);
-                    $('#kembali').val(formatRupiah(kembalian));
+                    $('#kembali').val(formatRupiah(kembalian < 0 ? 0 : kembalian));
 
                 } else {
                     bayar = digitOnly;
@@ -470,7 +477,6 @@
                     kembalian = bayar - total;
                     $('#kembali').attr('data-value', kembalian);
                     $('#kembali').val(formatRupiah(kembalian));
-
 
 
                 }
@@ -586,7 +592,7 @@
                         kembalian: parseInt(kembaliString),
                         no_meja: inputNoMeja.value,
                         kode_tr: kode_tr_online.value,
-                        model_pembayaran: selectedValue
+                        model_pembayaran: selectedValue,
                     };
                     bayarOnline(transactionData);
                 } else {
@@ -617,6 +623,7 @@
                             showConfirmButton: false,
                             timer: 2200,
                         }).then(function() {});
+                        return;
                     }
 
                     let details = [];
@@ -642,7 +649,7 @@
                         Swal.fire({
                             icon: 'warning',
                             title: 'Informasi',
-                            text: 'Ti dak ada data',
+                            text: 'Tidak ada data',
                             showConfirmButton: false,
                             timer: 2200,
                         }).then(function() {});
@@ -855,7 +862,7 @@
                     let qty = $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html()
                     $(`.cart-menu[data-id="${id}"]`).find(`span.qty`).html(parseInt(qty) + 1)
                     subtotalPerItem(element, parseInt(qty) + 1)
-                    discountPerItem(element)
+
                     total()
                 }
             }
