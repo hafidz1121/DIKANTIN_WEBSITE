@@ -498,7 +498,7 @@
                         response.data.forEach((item) => {
                             html += `<div class="col-md-3 mt-2 pb-2">
                                         <div id="menu_luar" class="bungkus-menu bg-second bg-white" style="cursor: pointer; border-radius: 10px;" data-nama="${item.nama}" data-harga="${item.harga}" data-id="${item.id_menu}" onclick="showCart(this)">
-                                                <img src="public/${item.foto}" alt="" class="justify-content-center align-items-center mx-auto d-block p-2 img-fluid" style="object-fit: cover; width: 100%; height: 100px;">
+                                                <img src="{{ asset('${item.foto}') }}" alt="" class="justify-content-center align-items-center mx-auto d-block p-2 img-fluid" style="object-fit: cover; width: 100%; height: 100px;">
                                                 <p class="card-title text-primary fw-bold" id="harga_menu" style="margin-left: 10px; padding-left: 10px;">Rp ${item.harga}</p>
                                                 <p class="card-title" id="nama_menu" onclick="namamakanan(this.value)" style="margin-left: 10px; padding-left: 10px; margin-right: 10px; padding-right: 10px; word-break: break-all"> ${item.nama}</p>
                                                 <p class="text-primary fw-bold card-title" id="id_kantin" style="margin-left: 10px; padding-left: 10px; margin-bottom: 10px; padding-bottom: 10px;"><small> <i>Kantin ${item.id_kantin} </i></small></p>
@@ -595,7 +595,7 @@
                         no_meja: inputNoMeja.value,
                         kode_tr: kode_tr_online.value,
                         model_pembayaran: selectedValue,
-                        diskon : diskon
+                        diskon: diskon
                     };
                     bayarOnline(transactionData);
                 } else {
@@ -823,8 +823,8 @@
                 }, 500); // Delay in milliseconds, adjust as needed
             }
 
-            function showCartOnline(element , transaksi) {
-                
+            function showCartOnline(element, transaksi) {
+
                 // console.log(element);
                 let id = $(element).data('id');
                 console.log(id);
@@ -872,7 +872,7 @@
             }
 
 
-            function totalOnline(totalHarga){
+            function totalOnline(totalHarga) {
                 let cart = $('.cart-menu');
                 console.log(cart);
                 let total = 0;
@@ -885,7 +885,7 @@
 
                 // hitungPembayaran(document.getElementById('bayar'));
                 $('input#subtotal').val(formatRupiah(totalHarga))
-                
+
             }
 
 
@@ -906,7 +906,7 @@
                         var selectedValue = response.data.model_pembayaran;
                         selectElement.value = selectedValue;
                         for (let i = 0; i < dataDetail.length; i++) {
-                            showCartOnline(dataDetail[i] , response.data);
+                            showCartOnline(dataDetail[i], response.data);
                         }
                     },
                     error: function(xhr, status, error) {
@@ -944,7 +944,7 @@
                         no_meja: data.no_meja,
                         kode_tr: data.kode_tr,
                         model_pembayaran: data.model_pembayaran,
-                        diskon : data.diskon
+                        diskon: data.diskon
                     },
                     beforeSend: function() {
                         Swal.fire({
