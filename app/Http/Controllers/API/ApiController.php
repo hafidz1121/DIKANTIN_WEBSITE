@@ -56,20 +56,37 @@ class ApiController extends Controller
             return $this->sendMassage($validadte->errors()->first(), 400, false);
         } else {
             $customer = Customer::where('email', $dataEmail)->first();
+            $isPolijeMail = str_contains($dataEmail, 'polije.ac.id');
             if ($customer) {
-                if ($customer->email_verified == true) {
-                    if (Hash::check($request->password, $customer->password)) {
-                        $token = Str::random(200);
-                        Customer::where('email', $dataEmail)->update([
-                            'token' => $token,
-                            'token_fcm' => $dataTokenFcm,
-                        ]);
-                        $dataCustomer = Customer::where('email', $dataEmail)->first();
-                        return $this->sendMassage($dataCustomer, 200, true);
+                if ($isPolijeMail) {
+                    if ($customer->email_verified == true) {
+                        if (Hash::check($request->password, $customer->password)) {
+                            $token = Str::random(200);
+                            Customer::where('email', $dataEmail)->update([
+                                'token' => $token,
+                                'token_fcm' => $dataTokenFcm,
+                            ]);
+                            $dataCustomer = Customer::where('email', $dataEmail)->first();
+                            return $this->sendMassage($dataCustomer, 200, true);
+                        }
+                        return $this->sendMassage('Password salah', 400, false);
                     }
-                    return $this->sendMassage('Password salah', 400, false);
+                    return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
+                } else {
+                    if ($customer->email_verified == true) {
+                        if (Hash::check($request->password, $customer->password)) {
+                            $token = Str::random(200);
+                            Customer::where('email', $dataEmail)->update([
+                                'token' => $token,
+                                'token_fcm' => $dataTokenFcm,
+                            ]);
+                            $dataCustomer = Customer::where('email', $dataEmail)->first();
+                            return $this->sendMassage($dataCustomer, 200, true);
+                        }
+                        return $this->sendMassage('Password salah', 400, false);
+                    }
+                    return $this->sendMassage('Akun anda belum terverifikasi , Silahkan menghubungi admin untuk melakukan aktivasi akun anda', 400, false);
                 }
-                return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
             }
             return $this->sendMassage('Username tidak ditemukan', 400, false);
         }
