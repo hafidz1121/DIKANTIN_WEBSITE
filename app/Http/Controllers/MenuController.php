@@ -97,7 +97,6 @@ class MenuController extends Controller
             ->where('menu.status_stok', 'ada')
             ->where('kantin.status', 1)
             ->get();
-        dd($menuada);
 
         $databarang = $menuada->count();
         return response()->json($databarang);
