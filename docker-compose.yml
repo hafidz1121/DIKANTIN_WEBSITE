@@ -6,14 +6,19 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: laravel
+    restart: unless-stopped
+    tty: true
     volumes:
       - ./:/var/www/html
 
   nginx:
     image: nginx:latest
     container_name: nginx
+    restart: unless-stopped
+    tty: true
     ports:
       - 80:80
+      - 443:443
     volumes:
       - ./:/var/www/html
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
