@@ -224,9 +224,10 @@ class ApiTransaction extends Controller
 
         $now = Carbon::now();
         $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
-        // if ($now->isAfter($threePM)) {
-        //     return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore", 400);
-        // }
+        if ($now->isAfter($threePM)) {
+            return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore", 400);
+        }
+
         $dataDetailOrderan = $request->detail_orderan;
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
