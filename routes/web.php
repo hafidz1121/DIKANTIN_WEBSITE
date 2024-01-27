@@ -137,6 +137,8 @@ Route::group(['middleware' => ['auth']], function () {
 
 
     Route::get('/pelanggan', [CustomerController::class, 'index']);
+    Route::get('/konfirmasicust', [CustomerController::class, 'confirmasiCustomer']);
+    Route::post('/verifikasi', [CustomerController::class, 'VerifikasiCustomer']);
     Route::get('/autocomplete', [CustomerController::class, 'search'])->name('autocomplete');
     Route::get('/customer/create', [CustomerController::class, 'create']);
     Route::post('/prosesCustomer', [CustomerController::class, 'store']);

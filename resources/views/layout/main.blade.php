@@ -139,6 +139,12 @@
                             </div>
                         </li>
                         <li class="side-nav-item text-white">
+                            <a href="/konfirmasicust" class="side-nav-link text-white fw-bold">
+                                <i class="fa-solid fa-user-check"></i>
+                                <span> Validasi Customer </span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item text-white">
                             <a href="/laporan" class="side-nav-link text-white fw-bold">
                                 <i class="uil-chart"></i>
                                 <span> Laporan </span>
