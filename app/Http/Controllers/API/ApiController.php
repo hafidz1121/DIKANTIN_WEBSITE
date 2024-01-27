@@ -1241,6 +1241,15 @@ class ApiController extends Controller
         ], 404);
     }
 
+    public function operationalHour()
+    {
+        $now = Carbon::now();
+        $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
+        if ($now->isAfter($threePM)) {
+            return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore", 400);
+        }
+    }
+
     public function getBiayaKurir()
     {
         $kurir = Kurir::first();
