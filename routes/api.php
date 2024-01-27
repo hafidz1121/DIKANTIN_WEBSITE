@@ -80,6 +80,9 @@ Route::prefix('transaction')->group(function () {
     // Button Request Transaksi terbaru
     Route::post('/kodeTrToQrCode', [ApiTransaction::class, 'selectKodeTr']);
 
+    // Select Hours Now 
+    Route::post('/setOperationHour', [ApiController::class, 'operationalHour']);
+
     // List Pesanan
     Route::get('/belumBayar', [ApiTransaction::class, 'pesananBelumBayar']);
     Route::get('/diproses', [ApiTransaction::class, 'pesananDiproses']);
@@ -124,7 +127,7 @@ Route::get('/ubahHarga', [ApiDikantinOld::class, 'ubahHarga']);
 Route::get('/updateselesai', [ApiDikantinOld::class, 'orderselesai']);
 Route::get('/updatemenu', [ApiDikantinOld::class, 'menuada']);
 Route::get('/customer/get-by-id-customer', [ApiDikantinOld::class, 'showByIdCustomer']);
-Route::get("/customer/biayaKurir" , [ApiController::class , "getBiayaKurir"]);
+Route::get("/customer/biayaKurir", [ApiController::class, "getBiayaKurir"]);
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
