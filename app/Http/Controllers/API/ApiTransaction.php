@@ -50,7 +50,10 @@ class ApiTransaction extends Controller
                     ->join('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
                     ->where('customer.id_customer', $customer)
                     ->where('transaksi.status_pengiriman', 'terima')
-                    ->where('transaksi.status_konfirm', '3')
+                    ->where(function ($query) use ($request) {
+                        $query->where('transaksi.status_konfirm', '3')
+                            ->orWhere('transaksi.status_konfirm', '2');
+                    })
                     ->where('transaksi.status_pesanan', '3')
                     ->groupBy('transaksi.kode_tr', 'menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'menu.diskon', 'transaksi.created_at')
                     ->orderBy('transaksi.created_at', 'desc')
@@ -65,7 +68,10 @@ class ApiTransaction extends Controller
                     ->join('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
                     ->where('customer.id_customer', $customer)
                     ->where('transaksi.status_pengiriman', 'terima')
-                    ->where('transaksi.status_konfirm', '3')
+                    ->where(function ($query) use ($request) {
+                        $query->where('transaksi.status_konfirm', '3')
+                            ->orWhere('transaksi.status_konfirm', '2');
+                    })
                     ->where('transaksi.status_pesanan', '3')
                     ->whereDate('transaksi.created_at', $request->get('searchDate'))
                     ->groupBy('transaksi.kode_tr', 'menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'menu.diskon', 'transaksi.created_at')
@@ -81,7 +87,10 @@ class ApiTransaction extends Controller
                     ->join('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
                     ->where('customer.id_customer', $customer)
                     ->where('transaksi.status_pengiriman', 'terima')
-                    ->where('transaksi.status_konfirm', '3')
+                    ->where(function ($query) use ($request) {
+                        $query->where('transaksi.status_konfirm', '3')
+                            ->orWhere('transaksi.status_konfirm', '2');
+                    })
                     ->where('transaksi.status_pesanan', '3')
                     ->where('menu.nama', 'LIKE', $request->get('searchAll') . '%')
                     ->groupBy('transaksi.kode_tr', 'menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'menu.diskon', 'transaksi.created_at')
@@ -97,7 +106,10 @@ class ApiTransaction extends Controller
                     ->join('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
                     ->where('customer.id_customer', $customer)
                     ->where('transaksi.status_pengiriman', 'terima')
-                    ->where('transaksi.status_konfirm', '3')
+                    ->where(function ($query) use ($request) {
+                        $query->where('transaksi.status_konfirm', '3')
+                            ->orWhere('transaksi.status_konfirm', '2');
+                    })
                     ->where('transaksi.status_pesanan', '3')
                     ->where('menu.nama', 'LIKE', $request->get('searchAll') . '%')
                     ->whereDate('transaksi.created_at', $request->get('searchDate'))
