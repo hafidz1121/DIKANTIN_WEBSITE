@@ -56,20 +56,37 @@ class ApiController extends Controller
             return $this->sendMassage($validadte->errors()->first(), 400, false);
         } else {
             $customer = Customer::where('email', $dataEmail)->first();
+            $isPolijeMail = str_contains($dataEmail, 'polije.ac.id');
             if ($customer) {
-                if ($customer->email_verified == true) {
-                    if (Hash::check($request->password, $customer->password)) {
-                        $token = Str::random(200);
-                        Customer::where('email', $dataEmail)->update([
-                            'token' => $token,
-                            'token_fcm' => $dataTokenFcm,
-                        ]);
-                        $dataCustomer = Customer::where('email', $dataEmail)->first();
-                        return $this->sendMassage($dataCustomer, 200, true);
+                if ($isPolijeMail) {
+                    if ($customer->email_verified == true) {
+                        if (Hash::check($request->password, $customer->password)) {
+                            $token = Str::random(200);
+                            Customer::where('email', $dataEmail)->update([
+                                'token' => $token,
+                                'token_fcm' => $dataTokenFcm,
+                            ]);
+                            $dataCustomer = Customer::where('email', $dataEmail)->first();
+                            return $this->sendMassage($dataCustomer, 200, true);
+                        }
+                        return $this->sendMassage('Password salah', 400, false);
                     }
-                    return $this->sendMassage('Password salah', 400, false);
+                    return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
+                } else {
+                    if ($customer->email_verified == true) {
+                        if (Hash::check($request->password, $customer->password)) {
+                            $token = Str::random(200);
+                            Customer::where('email', $dataEmail)->update([
+                                'token' => $token,
+                                'token_fcm' => $dataTokenFcm,
+                            ]);
+                            $dataCustomer = Customer::where('email', $dataEmail)->first();
+                            return $this->sendMassage($dataCustomer, 200, true);
+                        }
+                        return $this->sendMassage('Password salah', 400, false);
+                    }
+                    return $this->sendMassage('Akun anda belum terverifikasi , Silahkan menghubungi admin untuk melakukan aktivasi akun anda', 400, false);
                 }
-                return $this->sendMassage('Akun anda belum terverifikasi', 400, false);
             }
             return $this->sendMassage('Username tidak ditemukan', 400, false);
         }
@@ -83,45 +100,68 @@ class ApiController extends Controller
             'email' => 'required|email',
             'password' => 'required'
         ]);
-
         $RandomNumber = rand(10000, 99999);
 
         if ($validadte->fails()) {
             return $this->sendMassage($validadte->errors()->first(), 400, false);
         } else {
-            $dataEmail = $request->input('email');
-            $customer = Customer::where('email', $dataEmail)->first();
-            if ($customer) {
-                return $this->sendMassage('Akun yang anda gunakan telah terdapat pada list, lakukan aktifasi terlebih dahulu', 400, false);
-            } else {
+            $email = $request->input('email');
 
-                $isRegister = Customer::create([
-                    'id_customer' => "CUST" . $RandomNumber,
-                    'nama' => $request->input('nama'),
-                    'no_telepon' => $request->input('no_telepon'),
-                    'alamat' => $request->input('alamat'),
-                    'email' => $request->input('email'),
-                    'password' => Hash::make($request->input('password')),
-                ]);
-
-                if (isset($isRegister)) {
-
-                    $dataUser = [
-                        'email' => $dataEmail,
-                        'kode' => null
-                    ];
-
-                    $this->verifMail->dataUser = $dataUser;
-
-                    Mail::to($request->input('email'))->send($this->verifMail);
-                    return response()->json([
-                        'data' => "Selamat anda berhasil registrasi",
-                        'code' => 200,
-                        'status' => true
-                    ], 200);
-                    ;
+            $isPolijeEmail = str_contains($email, "polije.ac.id");
+            if ($isPolijeEmail) {
+                $dataEmail = $request->input('email');
+                $customer = Customer::where('email', $dataEmail)->first();
+                if ($customer) {
+                    return $this->sendMassage('Akun yang anda gunakan telah terdapat pada list, lakukan aktifasi terlebih dahulu', 400, false);
+                } else {
+                    $isRegister = Customer::create([
+                        'id_customer' => "CUST" . $RandomNumber,
+                        'nama' => $request->input('nama'),
+                        'no_telepon' => $request->input('no_telepon'),
+                        'alamat' => $request->input('alamat'),
+                        'email' => $request->input('email'),
+                        'password' => Hash::make($request->input('password')),
+                    ]);
+                    if (isset($isRegister)) {
+                        $dataUser = [
+                            'email' => $dataEmail,
+                            'kode' => null
+                        ];
+                        $this->verifMail->dataUser = $dataUser;
+                        Mail::to($request->input('email'))->send($this->verifMail);
+                        return response()->json([
+                            'data' => "Selamat anda berhasil registrasi, Silahkan Cek Email Anda untuk aktivasi akun",
+                            'code' => 200,
+                            'status' => true
+                        ], 200);
+                    }
                 }
+            } else {
+                $dataEmail = $request->input('email');
+                $customer = Customer::where('email', $dataEmail)->first();
+                if ($customer) {
+                    return $this->sendMassage('Akun yang anda gunakan telah terdapat pada list, lakukan aktifasi terlebih dahulu', 400, false);
+                } else {
+                    $isRegister = Customer::create([
+                        'id_customer' => "CUST" . $RandomNumber,
+                        'nama' => $request->input('nama'),
+                        'no_telepon' => $request->input('no_telepon'),
+                        'alamat' => $request->input('alamat'),
+                        'email' => $request->input('email'),
+                        'password' => Hash::make($request->input('password')),
+                    ]);
+                    if (isset($isRegister)) {
+                        return response()->json([
+                            'data' => "Selamat anda berhasil registrasi, Silahkan Buat Laporan Ke Pihak Admin Untuk memvalidasi email anda",
+                            'code' => 200,
+                            'status' => true
+                        ], 200);
+                    }
+                }
+
             }
+
+
         }
 
     }
