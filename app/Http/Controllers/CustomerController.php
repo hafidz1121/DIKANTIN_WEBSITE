@@ -1,20 +1,23 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Mail\ValidasiCustomer;
 use RealRashid\SweetAlert\Facades\Alert; 
 use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class CustomerController extends Controller
 {
 
-    function __construct()
-    {
-        $this->middleware('permission:customer-list|customer-create|customer-edit|customer-delete', ['only' => ['index', 'store']]);
-        $this->middleware('permission:customer-create', ['only' => ['create', 'store']]);
-        $this->middleware('permission:customer-edit', ['only' => ['edit', 'update']]);
-        $this->middleware('permission:customer-delete', ['only' => ['destroy']]);
-    }
+    // function __construct()
+    // {
+    //     $this->middleware('permission:customer-list|customer-create|customer-edit|customer-delete', ['only' => ['index', 'store']]);
+    //     $this->middleware('permission:customer-create', ['only' => ['create', 'store']]);
+    //     $this->middleware('permission:customer-edit', ['only' => ['edit', 'update']]);
+    //     $this->middleware('permission:customer-delete', ['only' => ['destroy']]);
+    // }
 
     public function index()
     {
@@ -24,6 +27,29 @@ class CustomerController extends Controller
             'title' => 'customer',
             'customer' => $customer
         ]);
+    }
+    public function confirmasiCustomer() {
+        //untuk tampilan verifikasi customer khusus emial selain polije
+        $customer=Customer::where('email', 'LIKE', '%@gmail.com%')->where("email_verified",0)->get();
+        return view('dashboard.customer.konfirmasiCustomer', [
+            'title' => 'Validasi Email ',
+            'customer' => $customer
+        ]);
+    }
+    public function VerifikasiCustomer(Request $request) {
+        $id_cus=$request->input("id_customer");
+        $customer=Customer::where('id_customer',$id_cus)->first();
+        $data = [
+        'email_verified' => $request->input('verifikasi')
+        ];
+        $customer->update($data);
+        try {
+            Mail::to($customer->email)->send(new ValidasiCustomer($customer));
+        } catch (\Throwable $th) {
+            Alert::erorr('error', 'Kirim Email Bermasalah');
+        }
+        Alert::success('Berhasil', 'Berhasil Verifikasi');
+        return back();
     }
 
     public function search(Request $request)
