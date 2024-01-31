@@ -839,7 +839,9 @@ class ApiController extends Controller
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
 
-        if ($user) {
+        try {
+            //code...
+            if ($user) {
             // Periksa apakah ada perubahan nilai sebelum menyimpan
             $nama = $request->input('nama');
             $email = $request->input('email');
@@ -890,6 +892,10 @@ class ApiController extends Controller
             }
         } else {
             return $this->sendMassage('Pelanggan tidak ditemukan', 400, false);
+        }
+        } catch (\Throwable $th) {
+            //throw $th;
+            return $this->sendMassage($th->getMessage() , 500 , false);
         }
     }
 
