@@ -250,8 +250,12 @@ class ApiTransaction extends Controller
             $dataOrderan = $request->orderan;
             $today = Carbon::now();
 
-            $RandomNumber = rand(1000, 9999);
-            $kodeTr = "TRDKN" . $RandomNumber;
+            $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);
+
+
+           
+            $kodeTr = "TRDKN" . $randomNumber;
+   
 
             $Transaksi = new Transaksi();
             $Transaksi->kode_tr = $kodeTr;
@@ -314,8 +318,8 @@ class ApiTransaction extends Controller
             $dataOrderan = $request->orderan;
             $today = Carbon::now();
 
-            $RandomNumber = rand(1000, 9999);
-            $kodeTr = "TRDKN" . $RandomNumber;
+            $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);           
+            $kodeTr = "TRDKN" . $randomNumber;
 
             $Transaksi = new Transaksi();
             $Transaksi->kode_tr = $kodeTr;
