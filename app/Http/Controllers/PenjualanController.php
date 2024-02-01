@@ -140,8 +140,8 @@ class PenjualanController extends Controller
             }
         }
         $today = Carbon::now();
-        $RandomNumber = rand(100000, 999999);
-        $kodeTr = "TRDKN" . $RandomNumber;
+        $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);
+        $kodeTr = "TRDKN" . $randomNumber;
         $Transaksi = new Transaksi();
         $Transaksi->kode_tr = $kodeTr;
         $Transaksi->status_konfirm = "1";
