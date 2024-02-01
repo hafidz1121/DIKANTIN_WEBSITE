@@ -307,3 +307,8 @@ Route::prefix("v2")->group(function () {
 
 
 
+// version
+Route::get("/version"  , [APiController::class , "getLastVersion"]);
+
+
+

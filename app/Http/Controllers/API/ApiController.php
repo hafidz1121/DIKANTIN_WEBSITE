@@ -6,6 +6,7 @@ use App\Models\Kantin;
 use Http;
 use App\Models\Menu;
 use App\Models\User;
+use App\Models\VersionMobile;
 use App\Models\Kurir;
 use App\Mail\VerifMail;
 use App\Models\Customer;
@@ -1319,4 +1320,8 @@ class ApiController extends Controller
     }
 
 
+    public function getLastVersion(){
+        $version = VersionMobile::get()->last();       
+        return $this->sendMassage($version , 200 , true);
+    }
 }
