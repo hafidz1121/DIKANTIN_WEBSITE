@@ -8,4 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class VersionMobile extends Model
 {
     use HasFactory;
+
+
+    protected $table = 'version_mobile';
+
+
 }
