@@ -5,8 +5,9 @@
 
   
 
-        <div class="table-responsive mt-2 bg-white p-4" style="border-radius: 20px; height:76%; !important;">
-            <table class="table table-striped table-hover w-100 nowrap" width="100%" id="table-customer">
+        <div class="table-responsive mt-2 bg-white p-4" style="border-radius: 20px; height:76% !important;">
+            <table class="table table-striped table-hover w-100 nowrap" width="100%" id="table-menu"
+                style="height: 10% !important">
                 <thead>
                     <tr>
                         @php
