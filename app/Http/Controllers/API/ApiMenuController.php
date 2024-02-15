@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ApiKeyMiddleware;
 use App\Models\DetailTransaksi;
+use App\Models\Kantin;
 use App\Models\Menu;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
@@ -93,7 +94,30 @@ class ApiMenuController extends Controller
             return $this->sendMassage($productDiscount, 200, true);
         }
     }
+    public function datakantin(Request $request)
+    {
 
+        $product = Kantin::where('status', 1)->select('id_kantin', 'nama')->get();
+        if ($product) {
+            return $this->sendMassage($product, 200, true);
+        } else {
+            return response()->json([
+                'data' => 'Kantin sedang nutup',
+                'message' => 'not success fetch data',
+                'code' => 400
+            ], 400);
+        }
+    }
+    public function MenuSnack(Request $request)
+    {
+
+        $menusnack = Menu::whereHas('Kantin', function ($query) {
+            $query->where('status', 1);
+        })->where("kategori", "snack")->where("status_stok", "ada")->get()->toArray();
+
+        shuffle($menusnack);
+        return $this->sendMassage($menusnack, 200, true);
+    }
     public function product(Request $request)
     {
         if ($request->segment(4)) {
@@ -142,7 +166,14 @@ class ApiMenuController extends Controller
             return $this->sendMassage($menu_food, 200, true);
         }
     }
-
+    public function filterMenuPerkantin($idperkantin)
+    {
+        $menusnack = Menu::where("id_kantin", $idperkantin)
+        ->whereHas('Kantin', function ($query) {
+            $query->where('status', 1);
+        })->where("status_stok", "ada")->get();
+        return $this->sendMassage($menusnack, 200, true);
+    }
     public function product_drink(Request $request)
     {
         // dd($request->segment(4));
@@ -165,7 +196,6 @@ class ApiMenuController extends Controller
             shuffle($menu_drink);
             return $this->sendMassage($menu_drink, 200, true);
         }
-
     }
 
     public function apimenu(Request $request)

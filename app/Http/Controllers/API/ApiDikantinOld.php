@@ -115,7 +115,7 @@ class ApiDikantinOld extends Controller
             return response()->json(['error' => 'Parameter ID kantin tidak diberikan']);
         }
     }
-
+  
     public function apiproses_date(Request $request)
     {
         if ($request->has('id_kantin')) {
@@ -476,8 +476,7 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', $idkatin)
                 ->where('transaksi.status_pengiriman', 'terima')
-                ->orderBy('transaksi.created_at', 'desc');
-            ;
+                ->orderBy('transaksi.created_at', 'desc');;
 
             if ($searchFrom && $searchTo) {
                 if ($searchFrom == $searchTo) {
@@ -499,7 +498,6 @@ class ApiDikantinOld extends Controller
         }
 
         return $this->sendMassage("Tidak menemukan User", 400, false);
-
     }
 
     public function rekapPendapatanHarian(Request $request)
@@ -560,7 +558,6 @@ class ApiDikantinOld extends Controller
             ], 200);
         }
         return $this->sendMassage("Tidak menemukan User", 400, false);
-
     }
 
     public function rekapHarianPerbarang(Request $request)
@@ -618,10 +615,8 @@ class ApiDikantinOld extends Controller
                 'code' => 200,
                 'status' => true
             ], 200);
-
         }
         return $this->sendMassage("Tidak menemukan User", 400, false);
-
     }
 
     public function sendMassage($text, $kode, $status)

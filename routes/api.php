@@ -66,10 +66,13 @@ Route::prefix('menu')->group(function () {
     Route::get('/productAll/{searchAll?}', [ApiMenuController::class, 'product'])->where('searchAll', '.*');
     Route::get('/food/{searchAll?}', [ApiMenuController::class, 'product_food'])->where('searchAll', '.*');
     Route::get('/drink/{searchAll?}', [ApiMenuController::class, 'product_drink'])->where('searchAll', '.*');
+    Route::get('/jajanan', [ApiMenuController::class, 'MenuSnack']);
+    Route::get('/filterMenu/{idkantin}', [ApiMenuController::class, 'filterMenuPerkantin']);
 
     // Menu Kantin
     Route::post('/apimenu', [ApiMenuController::class, 'apimenu']);
 });
+Route::get('/datakantin', [ApiMenuController::class, 'datakantin']);
 
 Route::prefix('transaction')->group(function () {
     Route::post('/', [ApiTransaction::class, 'transaksiCustomer']);

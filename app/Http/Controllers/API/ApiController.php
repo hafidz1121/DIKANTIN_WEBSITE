@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Middleware\ApiKeyMiddleware;
 use App\Models\Gedung;
+use App\Models\JadwalLiburKantin;
 use App\Service\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -1287,25 +1288,51 @@ class ApiController extends Controller
             'data' => null
         ], 404);
     }
-
     public function operationalHour()
     {
+        $tanggalSekarangg=Carbon::now();
         $now = Carbon::now();
         $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
+        // $formatTanggal = $tanggalSekarang->format('Y-m-d');
+        $tanggalSekarang = Carbon::now()->toDateString();
 
-        if ($now->isAfter($threePM)) {
+        $dataJadwal = JadwalLiburKantin::where(function ($query) use ($tanggalSekarang) {
+            $query->whereDate('tanggal_awal', '>=', $tanggalSekarang)
+                ->orWhereDate('tanggal_akhir', '<=', $tanggalSekarang);
+        })
+        ->first();
+// 
+        if (($dataJadwal)||($dataJadwal!= null)) {
+           
+
+
             return response()->json([
-                'data' => 'Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore',
+                'data' => 'Tidak Dapat memesan,Dikarnakan Libur'.$dataJadwal["keterangan"],
                 'message' => 'not success fetch data',
                 'code' => 400
             ], 400);
-        } else {
+            
+        }elseif ($tanggalSekarangg->isWeekend()) {
             return response()->json([
-                'data' => 'Di Jam Operasional',
-                'message' => 'success fetch data',
-                'code' => 200
-            ], 200);
-        }
+                'data' => 'Tidak Dapat memesan,Dikarnakan Weekend',
+                'message' => 'not success fetch data',
+                'code' => 400
+            ], 400);
+        }elseif ($now->isAfter($threePM)) {
+            
+                return response()->json([
+                    'data' => 'Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore',
+                    'message' => 'not success fetch data',
+                    'code' => 400
+                ], 400);
+            } else {
+                return response()->json([
+                    'data' => 'Di Jam Operasional',
+                    'message' => 'success fetch data',
+                    'code' => 200
+                ], 200);
+            
+            }
     }
 
 
