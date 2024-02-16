@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthLoginController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GedungCotroller;
+use App\Http\Controllers\JadwalLiburKantin;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\KeuanganController;
@@ -85,6 +86,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/transaksi/{id}', [TransaksiController::class, 'destroy']);
     Route::post('onlineTanpaKurirPay' , [TransaksiController::class , 'bayarOnlineTanpaKurir'])->name('online_tanpakurir.pay');
     Route::post('/konfirmasi_pesanankurir' , [TransaksiController::class , 'konfirmasi_pesanankurir'])->name('konfirmasi_pesanankurir');
+
 
 
 
@@ -177,7 +179,14 @@ Route::get('/gedung/{id}/edit', [GedungCotroller::class, 'edit']);
 Route::put("/gedung/{id}", [GedungCotroller::class, "update"]);
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-Auth::routes();
+Route::get('/jadwal', [JadwalLiburKantin::class, 'index']);
+Route::get('/tes', [JadwalLiburKantin::class, 'tess']);
+Route::post('/tambahjadwal',[JadwalLiburKantin::class,'tambahdata']);
+Route::post('/editjadwal',[JadwalLiburKantin::class,'editdata']);
+Route::delete('/hapusjadwal/{id}', [JadwalLiburKantin::class,'hapusjadwal']);
+
+
+
 
 
 Route::get("/menus/all", [MenuPublicController::class, "findAll"]);

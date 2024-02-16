@@ -8,6 +8,7 @@ use RealRashid\SweetAlert\Facades\Alert;
 use App\Models\Menu;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
@@ -43,6 +44,17 @@ class MenuController extends Controller
             'kantin' => $kantin
         ]);
     }
+    // public function jadwal()
+    // {
+    //     $apiUrl = 'https://api-harilibur.vercel.app/api';
+
+    //     // Menggunakan HTTP Client Laravel untuk mengambil data
+    //     $response = Http::get($apiUrl);
+    
+    //     // Menampilkan data
+    //     dd($response->json());
+       
+    // }
 
     public function store(Request $request)
     {
@@ -70,7 +82,7 @@ class MenuController extends Controller
     public function update(Request $request, $id)
     {
         $data = $request->all();
-
+      
         if (!empty($data['foto'])) {
             $data['foto'] = $request->file('foto')->move('menu', $request->file('foto')->getClientOriginalName() . "." . $request->file("foto")->getClientOriginalExtension());
         } else {

@@ -51,9 +51,9 @@
                 <select class="form-select" aria-label="Default select example" name="kategori" required>
               
   
-             <option value="makanan">makanan</option>
-             <option value="minuman">minuman</option>
-    
+                    <option value="makanan" {{ $menu->kategori == 'makanan' ? 'selected' : '' }}>Makanan</option>
+                    <option value="minuman"{{ $menu->kategori == 'minuman' ? 'selected' : '' }}>Minuman</option>
+                    <option value="snack"{{ $menu->kategori == 'snack' ? 'selected' : '' }}>Snack</option>
              
                 </select>
             </div>

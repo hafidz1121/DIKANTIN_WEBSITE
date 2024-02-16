@@ -12,6 +12,7 @@
                         <th>Kasir</th>
                         <th>No Penjualan</th>
                         <th>Nama Customer</th>
+                        <th>No Telfon Customer</th>
                         <th>Biaya Ongkir</th>
                         <th>Total</th>
                         <th>Bayar</th>
@@ -30,7 +31,9 @@
                             <td>{{ $item->kode_tr }}</td>
                             @if ($item->Customer)
                             <td>{{ $item->Customer->nama }}</td>
+                            <td>{{ $item->Customer->no_telepon }}</td>
                         @else
+                            <td></td>
                             <td></td>
                         @endif
                            

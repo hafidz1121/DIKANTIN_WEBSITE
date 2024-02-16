@@ -133,6 +133,9 @@
                                         <a href="/penjualan" class="text-white fw-semibold">Penjualan</a>
                                     </li>
                                     <li>
+                                        <a href="/jadwal" class="text-white fw-semibold">Jadwal Libur</a>
+                                    </li>
+                                    <li>
                                         <a href="/detailpenjualan" class="text-white fw-semibold">Detail Penjualan</a>
                                     </li>
                                 </ul>

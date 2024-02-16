@@ -50,6 +50,7 @@
   
              <option value="makanan">makanan</option>
              <option value="minuman">minuman</option>
+             <option value="snack">snack</option>
     
              
                 </select>
