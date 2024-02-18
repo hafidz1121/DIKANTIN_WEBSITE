@@ -7,21 +7,61 @@ use App\Exports\HistoryKurirExport;
 use App\Models\History;
 use App\Models\Kantin;
 use App\Models\Kurir;
+use App\Models\Transaksi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use RealRashid\SweetAlert\Facades\Alert;
+use Svg\Tag\Rect;
 
 class KeuanganController extends Controller
 {
     //
     public function index()
     {
+
         $kantin = Kantin::with('history')->get();
+        $kantinIDs = $kantin->pluck('id_kantin')->toArray();
+
+        $sumHarga = Transaksi::leftJoin('customer', 'customer.id_customer', '=', 'transaksi.id_customer')
+            ->leftJoin('user', 'user.id_user', '=', 'transaksi.id_kasir')
+            ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+            ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+            ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
+            ->whereIn('kantin.id_kantin', $kantinIDs)
+            ->where('status_pengiriman', 'terima')
+            ->whereDate('transaksi.created_at', Carbon::now()->format('Y-m-d'))
+            ->groupBy('kantin.id_kantin') // Grupkan berdasarkan kantin
+            ->select(
+                'kantin.id_kantin',
+                DB::raw('SUM(detail_transaksi.subtotal_hargapokok) as total_hargapokok'),
+                DB::raw('ANY_VALUE(transaksi.created_at) as created_at')
+            )
+            ->orderBy('created_at', 'desc') // Menggunakan created_at yang sudah diatur dengan ANY_VALUE()
+            ->get();
+
+        // Menampilkan hasil sum
+        // foreach ($kantin as $kantinData) {
+        //     $kantinID = $kantinData->id_kantin;
+
+        //     // Mencari hasil sum untuk kantin tertentu
+
+        //     $result = $sumHarga->firstWhere('id_kantin', $kantinID);
+
+        //     // Menampilkan hasil
+        //     if ($result) {
+        //         echo "Kantin ID: " . $kantinID . ", Total Hargapokok: " . $result->total_hargapokok . "<br>";
+        //     } else {
+        //         echo "Kantin ID: " . $kantinID . ", Total Hargapokok: 0 (tidak ada data sum)<br>";
+        //     }
+        // }
+
+
         $kurir = Kurir::all();
-        return view('keuangan.index', ['kantin' => $kantin, 'kurir' => $kurir]);
+        return view('keuangan.index', ['kantin' => $kantin, 'kurir' => $kurir, 'sumHarga' => $sumHarga]);
     }
 
     public function historyKantin($id)
@@ -35,7 +75,30 @@ class KeuanganController extends Controller
 
         return view("keuangan.history-kurir", ['data' => $data, 'id' => $id]);
     }
+    public function UbahSaldoKantin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
 
+            'total_saldo' => 'required|numeric',
+
+
+
+
+
+
+        ]);
+
+        if ($validator->fails()) {
+            $messages = $validator->errors()->all();
+
+            Alert::error($messages[0])->flash();
+            return back()->withErrors($validator)->withInput();
+        }
+        $saldo = ["total_saldo" => $request->total_saldo];
+        Kantin::where('id_kantin', $request->id_kantin)->update($saldo);
+        Alert::success('Success', 'Berhasil Ubah Saldo');
+        return back();
+    }
     public function procesHistoryKantin($id, $start, $end)
     {
         $idKantin = $id;
@@ -91,16 +154,14 @@ class KeuanganController extends Controller
                 $kantin->total_saldo = 0;
                 $kantin->save();
                 DB::commit();
-                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan , 'total' => $dateCreated->total_penarikan , 'nama' => $kantin->nama]);
+                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan, 'total' => $dateCreated->total_penarikan, 'nama' => $kantin->nama]);
             }
             return back()->withErrors('Kantin tidak ditemukan');
-
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
             return back()->withErrors($th->getMessage());
         }
-
     }
 
     public function berikanDanaKurir(Request $request)
@@ -123,16 +184,13 @@ class KeuanganController extends Controller
                 $kantin->total_saldo = 0; // set saldo to 0 again
                 $kantin->save();
                 DB::commit();
-                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan , 'total' => $dateCreated->total_penarikan , 'nama' => $kantin->nama]);
+                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan, 'total' => $dateCreated->total_penarikan, 'nama' => $kantin->nama]);
             }
             return back()->withErrors('Kurir tidak ditemukan');
-
         } catch (\Throwable $th) {
             //throw $th;
             DB::rollBack();
             return back()->withErrors($th->getMessage());
         }
     }
-
-
 }
