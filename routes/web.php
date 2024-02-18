@@ -156,6 +156,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/keuangan/kurir/history/{id}', [KeuanganController::class, "historyKurir"])->name('history-kurir');
     Route::post('/keuangan/kantin', [KeuanganController::class, 'berikanDanaKantin'])->name('berikan-dana-kantin');
     Route::post('/keuangan/kurir', [KeuanganController::class, 'berikanDanaKurir'])->name('berikan-dana-kurir');
+    Route::post('/keuangan/ubahsaldokantin', [KeuanganController::class, 'UbahSaldoKantin']);
 
     Route::get("/keuangan/kantin/{id}/history/{start}/{end}", [KeuanganController::class, "procesHistoryKantin"]);
     Route::get("/keuangan/kurir/{id}/history/{start}/{end}", [KeuanganController::class, "procesHistoryKurir"]);

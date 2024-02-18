@@ -25,6 +25,10 @@ class Kantin extends Model
     {
         return $this->belongsTo(Kantin::class, 'id_kantin', 'id_kantin');
     }
+    public function Menu()
+    {
+        return $this->hasMany(Menu::class, 'id_menu', 'id_menu');
+    }
 
     public function history()
     {
