@@ -1296,12 +1296,10 @@ class ApiController extends Controller
         // $formatTanggal = $tanggalSekarang->format('Y-m-d');
         $tanggalSekarang = Carbon::now()->toDateString();
 
-        $dataJadwal = JadwalLiburKantin::where(function ($query) use ($tanggalSekarang) {
-            $query->whereDate('tanggal_awal', '>=', $tanggalSekarang)
-                ->orWhereDate('tanggal_akhir', '<=', $tanggalSekarang);
-        })
+        $dataJadwal = JadwalLiburKantin::whereDate('tanggal_awal', '<=', $tanggalSekarang)
+        ->whereDate('tanggal_akhir', '>=', $tanggalSekarang)
         ->first();
-// 
+
         if (($dataJadwal)||($dataJadwal!= null)) {
            
 
