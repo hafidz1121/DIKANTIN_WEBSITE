@@ -1292,20 +1292,22 @@ class ApiController extends Controller
     {
         $tanggalSekarangg=Carbon::now();
         $now = Carbon::now();
+        $sevenAM = $now->copy()->setHour(7)->setMinute(0)->setSecond(0);
         $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
+        
         // $formatTanggal = $tanggalSekarang->format('Y-m-d');
         $tanggalSekarang = Carbon::now()->toDateString();
 
         $dataJadwal = JadwalLiburKantin::whereDate('tanggal_awal', '<=', $tanggalSekarang)
         ->whereDate('tanggal_akhir', '>=', $tanggalSekarang)
         ->first();
-
+        
         if (($dataJadwal)||($dataJadwal!= null)) {
            
 
 
             return response()->json([
-                'data' => 'Tidak Dapat memesan,Dikarnakan Libur'.$dataJadwal["keterangan"],
+                'data' => 'Tidak Dapat memesan,Dikarnakan Libur '.$dataJadwal["keterangan"],
                 'message' => 'not success fetch data',
                 'code' => 400
             ], 400);
@@ -1316,19 +1318,21 @@ class ApiController extends Controller
                 'message' => 'not success fetch data',
                 'code' => 400
             ], 400);
-        }elseif ($now->isAfter($threePM)) {
+        }elseif ($now->between($sevenAM, $threePM)) {
             
+            return response()->json([
+                'data' => 'Di Jam Operasional',
+                'message' => 'success fetch data',
+                'code' => 200
+            ], 200);
+            } else {
+
                 return response()->json([
                     'data' => 'Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore',
                     'message' => 'not success fetch data',
                     'code' => 400
                 ], 400);
-            } else {
-                return response()->json([
-                    'data' => 'Di Jam Operasional',
-                    'message' => 'success fetch data',
-                    'code' => 200
-                ], 200);
+          
             
             }
     }
