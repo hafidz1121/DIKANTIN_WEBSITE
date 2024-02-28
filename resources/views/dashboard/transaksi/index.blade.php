@@ -2,9 +2,40 @@
 @section('title', 'Transaksi')
 @section('content')
     <div class="container-fluid mt-3">
-        <div class="table-responsive mt-2 bg-white p-4" style="border-radius: 20px; height:76% !important;">
-            <table class="table table-striped table-hover w-100 nowrap" width="100%" id="table-menu"
-                style="height: 10% !important">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="text-dark">Daftar Transaksi</h3>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="ml-auto">
+
+                    <select class="form-control" onchange="location = this.value;" name="limit">
+                        <option value="{{ url()->current() . '?limit=25' }}" {{ Request()->limit == 25 ? 'selected' : '' }}>25
+                        </option>
+                        <option value="{{ url()->current() . '?limit=50' }}" {{ Request()->limit == 50 ? 'selected' : '' }}>50
+                        </option>
+                        <option value="{{ url()->current() . '?limit=100' }}" {{ Request()->limit == 100 ? 'selected' : '' }}>
+                            100</option>
+                    </select>
+
+                </div>
+                <form action="" method="GET" class="form-inline ml-2" id="searchForm">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="search" id="searchInput"
+                            value="{{ Request()->search }}" placeholder="Cari Transaksi..." oninput="searchOnChange()">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="submit">Cari</button>
+                        </div>
+                    </div>
+                </form>
+                <a href="/transaksi" class="btn btn-sm btn-success"><i class="fa-solid fa-spinner"></i>refresh</a>
+            </div>
+        </div>
+        <div class="table-responsive">
+
+            <table class="table bg-white table-no-border-radius ">
+
+
                 <thead>
                     <tr>
                         <th>No</th>
@@ -32,7 +63,7 @@
                             <td>
                                 <div class="d-flex align-items-center gap-1">
                                     {{-- <button class="btn btn-info btn-sm text-white m-0" type="submit">Cetak Ulang
-                                        Nota</button> --}}
+                                    Nota</button> --}}
                                     <a href="/transaksi/{{ $item->kode_tr }}" target="_blank" class="btn btn-info btn-sm">
                                         <i class="fa-solid fa-print"></i> Cetak Ulang Nota
                                     </a>
@@ -81,16 +112,23 @@
                         });
                     </script>
                 </tbody>
-            </table>
 
+
+            </table>
+            {{ $data->withQueryString()->links() }}
         </div>
     </div>
-@endsection
-
-@push('script')
     <script>
-        $(document).ready(function() {
-            $('#table-menu').DataTable();
-        });
+        function changePerPage(select) {
+            location.href = select.value;
+        }
+
+        function searchOnChange() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(function() {
+                document.getElementById('searchForm').submit();
+            }, 10000); // Set a delay before submitting the form (10 seconds)
+        }
     </script>
-@endpush
+
+@endsection

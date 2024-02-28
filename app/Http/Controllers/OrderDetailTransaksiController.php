@@ -15,15 +15,20 @@ class OrderDetailTransaksiController extends Controller
         // $this->middleware('permission:orderdetailpenjualan-delete', ['only' => ['destroy']]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $keyword = $request->search;
+        $limit = $request->limit ?? 30;
         // $data = Detail_penjualan::all()->orderBy('id', 'desc')
         //     ->get();
         $data = DetailTransaksi::select('detail_transaksi.kode_tr', 'detail_transaksi.QTY', 'detail_transaksi.subtotal_bayar', 'detail_transaksi.kode_menu', 'detail_transaksi.status_konfirm', 'transaksi.created_at', 'kantin.nama', 'menu.diskon')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->orderBy('detail_transaksi.kode_tr', 'desc')->get();
+            ->orderBy('detail_transaksi.kode_tr', 'desc')->where("detail_transaksi.kode_tr", 'LIKE', '%' . "$keyword" . '%')
+            ->orWhere("detail_transaksi.created_at", 'LIKE', '%' . "$keyword" . '%')
+            ->orWhere("detail_transaksi.status_konfirm", 'LIKE', '%' . "$keyword" . '%')
+            ->paginate($limit);
         // return $data;
         $title = 'detail penjualan';
         return view('dashboard.detail_penjualan.index', compact('data', 'title'));

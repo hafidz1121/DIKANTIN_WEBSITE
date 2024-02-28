@@ -19,12 +19,19 @@ class TransaksiController extends Controller
         // $this->middleware('permission:Transaksi-detail', ['only' => ['detail']]);
         // $this->middleware('permission:Transaksi-hapus', ['only' => ['destroy']]);
     }
-    public function index()
+    public function index(Request $request)
     {
+        $keyword = $request->search;
+        $limit = $request->limit ?? 30;
+   
+
         $transaksi = Transaksi::select('kode_tr', 'created_at', 'no_meja', 'total_bayar', 'total_harga', 'kembalian')
             ->groupBy('kode_tr')
-            ->orderBy('kode_tr', 'desc')
-            ->get();
+            ->orderBy('tanggal', 'desc')
+            ->where("tanggal", 'LIKE', '%' . "$keyword" . '%')
+            ->orWhere("kode_tr", 'LIKE', '%' . "$keyword" . '%')   
+             ->orWhere("total_bayar", 'LIKE', '%' . "$keyword" . '%')
+            ->paginate($limit);
 
         // return $transaksi;
 
