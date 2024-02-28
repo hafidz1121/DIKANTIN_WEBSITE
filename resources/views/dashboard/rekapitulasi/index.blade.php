@@ -40,22 +40,24 @@
                 style="height: 100% !important">
                 <thead>
                     <tr>
-                        <th>Kode transaksi</th>
+                    
                         <th>Kantin</th>
-                        <th>Metode</th>
+                        {{-- <th>Metode</th> --}}
                         <th>Jumlah Harga Jual</th>
                         <th>Jumlah Harga Pokok</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
 
                     @foreach ($data as $m)
                         <tr>
-                            <td>{{ $m['kode'] }}</td>
-                            <td>{{ $m['nama_kantin'] }}</td>
-                            <td>{{ $m['metode'] }}</td>
-                            <td>Rp {{ number_format($m['total']) }}</td>
-                            <td>Rp {{ number_format($m['total_hargapokok']) }}</td>
+                       
+                            <td>{{ $m->nama_kantin }}</td>
+                        
+                            <td>Rp {{ number_format($m->harga_jual) }}</td>
+                            <td>Rp {{ number_format($m->harga_pokok) }}</td>
+                            <td><a href="/detail_rekap/{{ $m->id_kantin }}" class="btn btn-sm btn-primary">detail</a></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -63,15 +65,13 @@
                     @if ($jumlah != null)
                         <tr>
                             <th colspan="1"></th>
-                            <th></th>
-                            <th></th>
+                        
                             <th>Komisi JTI</td>
                             <th>Rp {{ number_format($komisi_jti) }}</td>
                         </tr>
                         <tr>
                             <th colspan="1"></th>
-                            <th></th>
-                            <th></th>
+                      
                             <th>Komisi DWP</td>
                             <th>Rp {{ number_format($komisi_dwp) }}</td>
                         </tr>
@@ -82,8 +82,7 @@
                     @if ($jumlah != null)
                         <tr>
                             <th colspan="1">Total :</th>
-                            <th></th>
-                            <th></th>
+                          
                             <th>Rp {{ number_format($sumTotal) }}</td>
                             <th>Rp {{ number_format($sumTotalPokok) }}</td>
                         </tr>
@@ -93,8 +92,7 @@
                     @if ($jumlah != null)
                         <tr>
                             <th colspan="1"></th>
-                            <th></th>
-                            <th></th>
+                          
                             <th>Pendapatan</td>
                             <th>Rp {{ number_format($pendapatan) }}</td>
                         </tr>

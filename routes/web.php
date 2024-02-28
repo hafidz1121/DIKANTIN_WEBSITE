@@ -45,8 +45,7 @@ Route::get('google', [AuthLoginController::class, 'redirectToGoogle']);
 Route::get('google/callback', [AuthLoginController::class, 'handleGoogleCallback']);
 
 Auth::routes();
-
-Route::group(['middleware' => ['auth']], function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
 
 
     Route::get("/kantin", [KantinController::class, "index"]);
@@ -76,6 +75,7 @@ Route::group(['middleware' => ['auth']], function () {
 
 
     Route::get('/transaksi', [TransaksiController::class, 'index']);
+
     Route::get('/riwayat_trs', [TransaksiController::class, 'riwayat_trs'])->name('riwayat');
     Route::get('/online_tanpakurir', [TransaksiController::class, 'online_tanpakurir'])->name('online_tanpakurir');
     Route::get('/online', [TransaksiController::class, 'order_online'])->name('online');
@@ -130,6 +130,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/rekapitulasi', [RekapitulasiController::class, 'index']);
     Route::get('/cekRekapitulasi/cetak/{tglMulai}/{tglSelesai}', [RekapitulasiController::class, 'cekRekapitulasi']);
     Route::get('/rekapitulasi/cetak/{tglMulai}/{tglSelesai}', [RekapitulasiController::class, 'cetak']);
+    Route::get('/detail_rekap/{id_kantin}', [RekapitulasiController::class, 'detail_rekap']);
+    Route::get('/cekdetail_perkantin/{id_kantin}/{tglMulai}/{tglSelesai}', [RekapitulasiController::class, 'cekdetail_rekap']);
+    Route::get('/cetakcekdetail_perkantin/{id_kantin}/{tglMulai}/{tglSelesai}', [RekapitulasiController::class, 'cetakcekdetail_rekap']);
+    Route::get('/cetakdetail_perkantin/{id_kantin}', [RekapitulasiController::class, 'cetakdetail_rekap']);
     Route::get('/rekapitulasi/cetak-semua', [RekapitulasiController::class, 'cetakSemua'])->name('cetak.semua');
 
     // Route::get('/cekRekapitulasi/cetak/{tglMulai}/{tglSelesai}', [LaporanKurirController::class, 'cekRekapitulasi']);
@@ -163,7 +167,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post("/keuangan/history/kantin/export", [KeuanganController::class, "exportHistoryKantin"])->name("export-kantin");
     Route::post("/keuangan/history/kurir/export", [KeuanganController::class, 'exportHistoryKurir'])->name('export-kurir');
 
-});
+
 Route::get('/kurirr', [LaporanKurirController::class, 'index']);
 Route::post('/kurirr/export', [LaporanKurirController::class, 'export'])->name('kurir-excel');
 
@@ -188,7 +192,7 @@ Route::delete('/hapusjadwal/{id}', [JadwalLiburKantin::class,'hapusjadwal']);
 
 
 
-
+});
 
 Route::get("/menus/all", [MenuPublicController::class, "findAll"]);
 
