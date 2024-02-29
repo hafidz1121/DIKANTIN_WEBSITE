@@ -166,6 +166,33 @@ class ApiMenuController extends Controller
             return $this->sendMassage($menu_food, 200, true);
         }
     }
+    public function getRecommendationProduct(){
+       
+            $startDate = Carbon::now()->startOfMonth()->toDateString();
+    
+    // Dapatkan tanggal akhir bulan sebelumnya
+    $endDate = Carbon::now()->subMonth()->endOfMonth()->toDateString();
+    
+    $menus = DB::table('menu')
+        ->leftJoin('detail_transaksi', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
+        ->select(
+            'menu.id_menu',
+            DB::raw('MIN(menu.nama) as nama_menu'),
+            DB::raw('COALESCE(SUM(detail_transaksi.QTY), 0) as total_qty_pesanan'),
+            'kantin.nama',  // Menambahkan kolom nama_kantin dari tabel kantin
+            'menu.nama',            // Menambahkan kolom nama dari tabel menu
+            'menu.foto'             // Menambahkan kolom foto dari tabel menu
+        )
+        ->where('kantin.status', 1)
+        ->where('menu.status_stok', "ada")
+        ->whereBetween('detail_transaksi.created_at', [$endDate, $startDate]) // Batasi tanggal transaksi
+        ->groupBy('menu.id_menu', 'kantin.nama', 'menu.nama' , 'menu.foto')
+        ->orderBy('total_qty_pesanan', 'asc')
+        ->get();
+            return $this->sendMassage($menus, 200, true);
+        }
+    
     public function filterMenuPerkantin($idperkantin)
     {
         $menusnack = Menu::where("id_kantin", $idperkantin)
