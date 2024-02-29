@@ -1293,7 +1293,7 @@ class ApiController extends Controller
         $tanggalSekarangg=Carbon::now();
         $now = Carbon::now();
         $sevenAM = $now->copy()->setHour(7)->setMinute(0)->setSecond(0);
-        $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
+        $threePM = $now->copy()->setHour(15)->setMinute(30)->setSecond(0);
         
         // $formatTanggal = $tanggalSekarang->format('Y-m-d');
         $tanggalSekarang = Carbon::now()->toDateString();

@@ -68,6 +68,7 @@ Route::prefix('menu')->group(function () {
     Route::get('/drink/{searchAll?}', [ApiMenuController::class, 'product_drink'])->where('searchAll', '.*');
     Route::get('/jajanan', [ApiMenuController::class, 'MenuSnack']);
     Route::get('/filterMenu/{idkantin}', [ApiMenuController::class, 'filterMenuPerkantin']);
+    Route::get('/rekomendasiprodukk', [ApiMenuController::class, 'getRecommendationProduct']);
 
     // Menu Kantin
     Route::post('/apimenu', [ApiMenuController::class, 'apimenu']);
