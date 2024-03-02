@@ -50,10 +50,10 @@ class MenuController extends Controller
 
     //     // Menggunakan HTTP Client Laravel untuk mengambil data
     //     $response = Http::get($apiUrl);
-    
+
     //     // Menampilkan data
     //     dd($response->json());
-       
+
     // }
 
     public function store(Request $request)
@@ -82,7 +82,7 @@ class MenuController extends Controller
     public function update(Request $request, $id)
     {
         $data = $request->all();
-      
+
         if (!empty($data['foto'])) {
             $data['foto'] = $request->file('foto')->move('menu', $request->file('foto')->getClientOriginalName() . "." . $request->file("foto")->getClientOriginalExtension());
         } else {
@@ -127,13 +127,12 @@ class MenuController extends Controller
 
     public function searchProduct(Request $req)
     {
-        if ($req->kantin && $req->makanan && $req->minuman) {
-            $builder = Menu::where('status_stok', 'ada')
+        if ($req->kantin && $req->makanan && $req->minuman && $req->snack) {
+            $builder = Menu::with(["Kantin"])->where('status_stok', 'ada')->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })
                 ->where('id_kantin', 'like', "%$req->kantin%")
-                ->where(function ($query) use ($req) {
-                    $query->where('kategori', $req->makanan)
-                        ->orWhere('kategori', $req->minuman);
-                });
+                ->whereIn("kategori", ["makanan", "minuman", "snack"]);
             $menu = $builder->get();
             // return $menu;
 
@@ -144,7 +143,7 @@ class MenuController extends Controller
             ], 200);
         }
 
-        if ($req->kantin == '' && $req->makanan == '' && $req->minuman == '') {
+        if ($req->kantin == '' && $req->makanan == '' && $req->minuman == '' && $req->snack == '') {
             $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
                 $query->where('status', 1);
             })
@@ -161,12 +160,45 @@ class MenuController extends Controller
             ], 200);
         }
 
-        if ($req->kantin && $req->makanan) {
+       
+        if ($req->kantin && $req->makanan && $req->minuman) {
             $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
                 $query->where('status', 1);
             })->where('status_stok', 'ada')
                 ->where('id_kantin', 'like', "%$req->kantin%")
-                ->where('kategori', $req->makanan);
+                ->whereIn('kategori', ["makanan", "minuman"]);
+            $menu = $builder->get()->toArray();
+            shuffle($menu);
+
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->kantin && $req->makanan && $req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })->where('status_stok', 'ada')
+                ->where('id_kantin', 'like', "%$req->kantin%")
+                ->whereIn('kategori', ["makanan", "snack"]);
+            $menu = $builder->get()->toArray();
+            shuffle($menu);
+
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->kantin && $req->minuman && $req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })->where('status_stok', 'ada')
+                ->where('id_kantin', 'like', "%$req->kantin%")
+                ->whereIn('kategori', ["minuman", "snack"]);
             $menu = $builder->get()->toArray();
             shuffle($menu);
 
@@ -193,12 +225,91 @@ class MenuController extends Controller
                 'status' => true
             ], 200);
         }
+        if ($req->kantin && $req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })->where('status_stok', 'ada')
+                ->where('id_kantin', 'like', "%$req->kantin%")
+                ->where('kategori', $req->snack);
+            $menu = $builder->get()->toArray();
+            shuffle($menu);
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->kantin && $req->makanan) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })->where('status_stok', 'ada')
+                ->where('id_kantin', 'like', "%$req->kantin%")
+                ->where('kategori', $req->makanan);
+            $menu = $builder->get()->toArray();
+            shuffle($menu);
+
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
 
         if ($req->makanan && $req->minuman) {
             $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
                 $query->where('status', 1);
             })
+                ->where('status_stok', 'ada')
+                ->whereIn('kategori', ["makanan", "minuman"]); // Menggunakan whereIn untuk memeriksa beberapa nilai kategori
+            $menu = $builder->get()->toArray();
+
+            shuffle($menu);
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->makanan && $req->minuman && $req->snack ) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })
                 ->where('status_stok', 'ada');
+             // Menggunakan whereIn untuk memeriksa beberapa nilai kategori
+            $menu = $builder->get()->toArray();
+
+            shuffle($menu);
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+
+        if ($req->makanan && $req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })
+                ->where('status_stok', 'ada')->whereIn('kategori', ["makanan", "snack"]);
+            $menu = $builder->get()->toArray();
+
+            shuffle($menu);
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->minuman && $req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })
+                ->where('status_stok', 'ada')->whereIn('kategori', ["minuman", "snack"]);
             $menu = $builder->get()->toArray();
 
             shuffle($menu);
@@ -246,6 +357,20 @@ class MenuController extends Controller
                 $query->where('status', 1);
             })->where('status_stok', 'ada')
                 ->where('kategori', $req->minuman);
+            $menu = $builder->get()->toArray();
+            shuffle($menu);
+
+            return response()->json([
+                'data' => $menu,
+                'code' => 200,
+                'status' => true
+            ], 200);
+        }
+        if ($req->snack) {
+            $builder = Menu::with(['Kantin'])->whereHas('Kantin', function ($query) {
+                $query->where('status', 1);
+            })->where('status_stok', 'ada')
+                ->where('kategori', $req->snack);
             $menu = $builder->get()->toArray();
             shuffle($menu);
 

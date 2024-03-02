@@ -53,6 +53,11 @@
                                 value="something" onchange="getMenu()">
                             <label class="form-check-label" for="tn-check-minuman">Minuman</label>
                         </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="btn-check-snack" name="darkmode"
+                                value="something" onchange="getMenu()">
+                            <label class="form-check-label" for="tn-check-minuman">Snack</label>
+                        </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-check">
@@ -489,8 +494,9 @@
                 searching = $('#kantin').val();
                 makanan = $('#btn-check-makanan').is(':checked') ? 'Makanan' : '';
                 minuman = $('#btn-check-minuman').is(':checked') ? 'Minuman' : '';
+                snack = $('#btn-check-snack').is(':checked') ? 'Snack' : '';
                 $.ajax({
-                    url: '/searchProductAll?kantin=' + searching + '&makanan=' + makanan + '&minuman=' + minuman,
+                    url: '/searchProductAll?kantin=' + searching + '&makanan=' + makanan + '&minuman=' + minuman + '&snack=' + snack,
                     // url: '/searchProductAll?q=' + searching,
                     method: 'GET',
                     success: function(response) {
