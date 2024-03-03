@@ -179,16 +179,19 @@ class ApiMenuController extends Controller
         ->select(
             'menu.id_menu',
             DB::raw('MIN(menu.nama) as nama_menu'),
+            DB::raw('MIN(menu.harga) as harga_menu'),
             DB::raw('COALESCE(SUM(detail_transaksi.QTY), 0) as total_qty_pesanan'),
-            'kantin.nama',  // Menambahkan kolom nama_kantin dari tabel kantin
-            'menu.nama',            // Menambahkan kolom nama dari tabel menu
-            'menu.foto'             // Menambahkan kolom foto dari tabel menu
+            'kantin.nama as nama_kantin',  // Menambahkan kolom nama_kantin dari tabel kantin
+        
+            
+            'menu.kategori as kategori_menu',            // Menambahkan kolom nama dari tabel menu
+            'menu.foto as foto'             // Menambahkan kolom foto dari tabel menu
         )
         ->where('kantin.status', 1)
         ->where('menu.status_stok', "ada")
         ->whereBetween('detail_transaksi.created_at', [$endDate, $startDate]) // Batasi tanggal transaksi
-        ->groupBy('menu.id_menu', 'kantin.nama', 'menu.nama' , 'menu.foto')
-        ->orderBy('total_qty_pesanan', 'asc')
+        ->groupBy('menu.id_menu', 'kantin.nama', 'menu.nama' , 'menu.foto','menu.harga','menu.kategori')
+        ->orderBy('total_qty_pesanan', 'asc')->limit(10)
         ->get();
             return $this->sendMassage($menus, 200, true);
         }
