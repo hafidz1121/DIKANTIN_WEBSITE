@@ -33,6 +33,7 @@ class ApiMenuController extends Controller
                 ->join('transaksi', 'detail_transaksi.kode_tr', '=', 'transaksi.kode_tr')
                 ->whereDate('transaksi.created_at', $today)
                 ->where('menu.nama', 'LIKE', $request->segment(4) . '%')
+                ->where('menu.status_stok', "ada")
                 // ->where('menu.kategori', 'makanan')
                 ->groupBy('menu.id_menu', 'menu.nama', 'menu.harga', 'menu.foto', 'menu.status_stok', 'menu.kategori', 'menu.id_kantin', 'menu.diskon')
                 ->orderBy('penjualan_hari_ini', 'desc')
