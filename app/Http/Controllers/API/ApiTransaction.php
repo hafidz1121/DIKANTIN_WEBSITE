@@ -759,4 +759,36 @@ class ApiTransaction extends Controller
             'status' => $status
         ], $kode);
     }
+
+    public function cancelledTransaksi(Request $request)
+    {
+        $checkData = DetailTransaksi::where('kode_tr', $request->kode_tr)
+                ->where('kode_menu', $request->kode_menu)
+                ->where('status_konfirm', 'menunggu')
+                ->first();
+
+        if ($checkData != null) {
+
+            DetailTransaksi::where('kode_tr', $request->kode_tr)
+                ->where('kode_menu', $request->kode_menu)
+                ->where('status_konfirm', 'menunggu')
+                ->update([
+                    'cancelled'=> "1",
+                ]);
+
+            return response()->json([
+                'status' => "Berhasil cancel barang",
+                'kode' => 1,
+
+                // 'data' => $checkData,
+            ],200);
+        }else{
+            return response()->json([
+                'status' => "gagal cancel barang data tidak sesuai",
+                'kode' => 0,
+                // 'data' => $checkData,
+            ],200);
+        }
+
+    }
 }
