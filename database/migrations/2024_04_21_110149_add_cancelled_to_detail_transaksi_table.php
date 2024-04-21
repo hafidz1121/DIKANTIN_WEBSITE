@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('detail_transaksi', function (Blueprint $table) {
-            //
+            $table->enum('cancelled', [0,1])->default(0)
+            ->after('status_konfirm');
         });
     }
 
@@ -22,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('detail_transaksi', function (Blueprint $table) {
-            //
+            $table->dropColumn('cancelled');
         });
     }
 };
