@@ -76,7 +76,7 @@ Route::prefix('menu')->group(function () {
 Route::get('/datakantin', [ApiMenuController::class, 'datakantin']);
 
 // cancelled transaction
-Route::get('/cancelled/transaksi', [ApiTransaction::class, 'cancelledTransaksi']);
+Route::post('/cancelled/transaksi', [ApiTransaction::class, 'cancelledTransaksi']);
 
 Route::prefix('transaction')->group(function () {
     Route::post('/', [ApiTransaction::class, 'transaksiCustomer']);
