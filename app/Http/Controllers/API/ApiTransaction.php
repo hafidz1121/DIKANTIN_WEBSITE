@@ -762,13 +762,19 @@ class ApiTransaction extends Controller
 
     public function cancelledTransaksi(Request $request)
     {
+        $token = $request->bearerToken();
+        $user = Customer::where('token', $token)->first();
+
         $checkData = DetailTransaksi::where('kode_tr', $request->kode_tr)
                 ->where('kode_menu', $request->kode_menu)
                 ->where('status_konfirm', 'menunggu')
                 ->first();
+        
+        if (!$token) {
+            return $this->sendMassage('Tolong masukkan token', 401, false);
+        }
 
         if ($checkData != null) {
-
             DetailTransaksi::where('kode_tr', $request->kode_tr)
                 ->where('kode_menu', $request->kode_menu)
                 ->where('status_konfirm', 'menunggu')
@@ -779,14 +785,11 @@ class ApiTransaction extends Controller
             return response()->json([
                 'status' => "Berhasil cancel barang",
                 'kode' => 1,
-
-                // 'data' => $checkData,
             ],200);
         }else{
             return response()->json([
                 'status' => "gagal cancel barang data tidak sesuai",
                 'kode' => 0,
-                // 'data' => $checkData,
             ],200);
         }
 
