@@ -419,8 +419,30 @@ class ApiTransaction extends Controller
             return $this->sendMassage('Token tidak valid', 401, false);
         }
 
-        $transaksi = Transaksi::with('detail_transaksi.Menu')->where('id_customer', $user->id_customer)->where('status_pengiriman', 'proses')->orderBy('transaksi.created_at', 'desc')
+        // $transaksi = Transaksi::with('detail_transaksi.Menu')
+        //     ->where('id_customer', $user->id_customer)
+        //     ->where('status_pengiriman', 'proses')
+        //     ->where('detail_transaksi.cancelled', '0')
+        //     ->orderBy('transaksi.created_at', 'desc')
+        //     ->get();
+
+        $transaksi = Transaksi::with(['detail_transaksi' => function($query) {
+            $query->where('cancelled', '0');
+        }, 'detail_transaksi.Menu'])
+            ->where('id_customer', $user->id_customer)
+            ->where('status_pengiriman', 'proses')
+            ->orderBy('created_at', 'desc')
             ->get();
+
+        $transaksiCancelled = DetailTransaksi::whereHas('transaksi', function($query) use ($user) {
+            $query->where('id_customer', $user->id_customer)
+                  ->where('status_pengiriman', 'proses');
+        })
+        ->where('cancelled', '1')
+        ->with('Menu')
+        ->orderBy('created_at', 'desc')
+        ->get();
+        
 
         if (sizeof($transaksi) != 0) {
             // return $idCustomer;
@@ -465,6 +487,7 @@ class ApiTransaction extends Controller
                 $temp = [
                     'status' => $status,
                     'transaksi' => $value,
+                    'cancelled_transaksi' => $transaksiCancelled,
                 ];
 
                 $result[] = $temp;
@@ -769,6 +792,10 @@ class ApiTransaction extends Controller
                 ->where('kode_menu', $request->kode_menu)
                 ->where('status_konfirm', 'menunggu')
                 ->first();
+
+        $transaksi = Transaksi::where("kode_tr", $request->kode_tr)->first();
+
+        $totalHarga = (int)$transaksi->total_harga - $checkData->subtotal_bayar;
         
         if (!$token) {
             return $this->sendMassage('Tolong masukkan token', 401, false);
@@ -781,6 +808,9 @@ class ApiTransaction extends Controller
                 ->update([
                     'cancelled'=> "1",
                 ]);
+
+            Transaksi::where("kode_tr", $request->kode_tr)
+                ->update(['total_harga' =>  $totalHarga]);
 
             return response()->json([
                 'status' => "Berhasil cancel barang",
