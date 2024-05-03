@@ -422,7 +422,7 @@ class ApiTransaction extends Controller
         // $transaksi = Transaksi::with('detail_transaksi.Menu')
         //     ->where('id_customer', $user->id_customer)
         //     ->where('status_pengiriman', 'proses')
-        //     ->where('detail_transaksi.cancelled', '0')
+        //     // ->where('detail_transaksi.cancelled', '0')
         //     ->orderBy('transaksi.created_at', 'desc')
         //     ->get();
 
@@ -434,14 +434,14 @@ class ApiTransaction extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $transaksiCancelled = DetailTransaksi::whereHas('transaksi', function($query) use ($user) {
-            $query->where('id_customer', $user->id_customer)
-                  ->where('status_pengiriman', 'proses');
-        })
-        ->where('cancelled', '1')
-        ->with('Menu')
-        ->orderBy('created_at', 'desc')
-        ->get();
+        // $transaksiCancelled = DetailTransaksi::whereHas('transaksi', function($query) use ($user) {
+        //     $query->where('id_customer', $user->id_customer)
+        //             ->where('status_pengiriman', 'proses');
+        // })
+        // ->where('cancelled', '1')
+        // ->with('Menu')
+        // ->orderBy('created_at', 'desc')
+        // ->get();
         
 
         if (sizeof($transaksi) != 0) {
@@ -487,7 +487,7 @@ class ApiTransaction extends Controller
                 $temp = [
                     'status' => $status,
                     'transaksi' => $value,
-                    'cancelled_transaksi' => $transaksiCancelled,
+                    // 'cancelled_transaksi' => $transaksiCancelled,
                 ];
 
                 $result[] = $temp;
@@ -521,7 +521,7 @@ class ApiTransaction extends Controller
             $query->where('cancelled', '0');
         }, 'detail_transaksi.Menu'])
             ->where('id_customer', $user->id_customer)
-            ->where('status_pengiriman', 'proses')
+            ->where('status_pengiriman', 'kirim')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -567,7 +567,18 @@ class ApiTransaction extends Controller
             return $this->sendMassage('Token tidak valid', 401, false);
         }
 
-        $transaksi = Transaksi::with('detail_transaksi.Menu')->where('id_customer', $user->id_customer)
+        // $transaksi = Transaksi::with('detail_transaksi.Menu')
+        //     ->where('id_customer', $user->id_customer)
+        //     ->where('transaksi.status_konfirm', '2')
+        //     ->where('transaksi.status_pesanan', '3')
+        //     ->where('status_pengiriman', 'terima')
+        //     ->orderBy('transaksi.created_at', 'desc')
+        //     ->get();
+
+        $transaksi = Transaksi::with(['detail_transaksi' => function($query) {
+            $query->where('cancelled', '0');
+        }, 'detail_transaksi.Menu'])
+            ->where('id_customer', $user->id_customer)
             ->where('transaksi.status_konfirm', '2')
             ->where('transaksi.status_pesanan', '3')
             ->where('status_pengiriman', 'terima')
