@@ -115,7 +115,7 @@ class ApiDikantinOld extends Controller
             return response()->json(['error' => 'Parameter ID kantin tidak diberikan']);
         }
     }
-  
+
     public function apiproses_date(Request $request)
     {
         if ($request->has('id_kantin')) {
@@ -476,7 +476,8 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', $idkatin)
                 ->where('transaksi.status_pengiriman', 'terima')
-                ->orderBy('transaksi.created_at', 'desc');;
+                ->where('detail_transaksi.cancelled', '0')
+                ->orderBy('transaksi.created_at', 'desc');
 
             if ($searchFrom && $searchTo) {
                 if ($searchFrom == $searchTo) {
@@ -529,6 +530,7 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', $idkatin)
                 ->where('transaksi.status_pengiriman', 'terima')
+                ->where('detail_transaksi.cancelled', '0')
                 ->groupBy(DB::raw('DATE(detail_transaksi.created_at)')) // Menggunakan fungsi DATE() untuk dikelompokkan per hari
                 ->orderBy(DB::raw('DATE(detail_transaksi.created_at)'), 'desc');
 
@@ -587,6 +589,7 @@ class ApiDikantinOld extends Controller
                 )
                 ->where('kantin.id_kantin', $idkatin)
                 ->where('transaksi.status_pengiriman', 'terima')
+                ->where('detail_transaksi.cancelled', '0')
                 ->groupBy('menu.id_menu', 'menu.nama', 'menu.harga')
                 ->orderBy('menu.id_menu', 'DESC');
 
