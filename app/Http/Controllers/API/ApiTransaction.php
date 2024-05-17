@@ -253,9 +253,9 @@ class ApiTransaction extends Controller
             $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);
 
 
-           
+
             $kodeTr = "TRDKN" . $randomNumber;
-   
+
 
             $Transaksi = new Transaksi();
             $Transaksi->kode_tr = $kodeTr;
@@ -318,7 +318,7 @@ class ApiTransaction extends Controller
             $dataOrderan = $request->orderan;
             $today = Carbon::now();
 
-            $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);           
+            $randomNumber = Carbon::now()->getTimestamp() * rand(1 , 9);
             $kodeTr = "TRDKN" . $randomNumber;
 
             $Transaksi = new Transaksi();
@@ -442,7 +442,7 @@ class ApiTransaction extends Controller
         // ->with('Menu')
         // ->orderBy('created_at', 'desc')
         // ->get();
-        
+
 
         if (sizeof($transaksi) != 0) {
             // return $idCustomer;
@@ -818,7 +818,7 @@ class ApiTransaction extends Controller
         $transaksi = Transaksi::where("kode_tr", $request->kode_tr)->first();
 
         $totalHarga = (int)$transaksi->total_harga - $checkData->subtotal_bayar;
-        
+
         if (!$token) {
             return $this->sendMassage('Tolong masukkan token', 401, false);
         }

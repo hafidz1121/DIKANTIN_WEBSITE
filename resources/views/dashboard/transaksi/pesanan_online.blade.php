@@ -24,6 +24,8 @@
                 </thead>
                 <tbody>
                     @foreach ($transaksi as $item)
+                        @if (count($item->detail_transaksi) < 1)
+                        @else
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $item->created_at }}</td>
@@ -36,7 +38,7 @@
                             <td></td>
                             <td></td>
                         @endif
-                           
+
                             <td>{{ $item->total_biaya_kurir }}</td>
                             <td>Rp {{ number_format($item->total_harga) }}</td>
                             <td>Rp {{ number_format($item->total_bayar) }}</td>
@@ -67,6 +69,7 @@
 
                             </td>
                         </tr>
+                        @endif
                     @endforeach
 
                 </tbody>
