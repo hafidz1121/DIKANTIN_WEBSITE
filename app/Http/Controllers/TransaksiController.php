@@ -23,13 +23,13 @@ class TransaksiController extends Controller
     {
         $keyword = $request->search;
         $limit = $request->limit ?? 30;
-   
+
 
         $transaksi = Transaksi::select('kode_tr', 'created_at', 'no_meja', 'total_bayar', 'total_harga', 'kembalian')
             ->groupBy('kode_tr')
             ->orderBy('tanggal', 'desc')
             ->where("tanggal", 'LIKE', '%' . "$keyword" . '%')
-            ->orWhere("kode_tr", 'LIKE', '%' . "$keyword" . '%')   
+            ->orWhere("kode_tr", 'LIKE', '%' . "$keyword" . '%')
              ->orWhere("total_bayar", 'LIKE', '%' . "$keyword" . '%')
             ->paginate($limit);
 
@@ -125,8 +125,13 @@ class TransaksiController extends Controller
     }
     public function order_online()
     {
-        $transaksi = Transaksi::with(['detail_transaksi', 'Customer', 'Kurir'])
-            ->where('no_meja', 0)->orderBy('created_at', 'desc')->get();
+        $transaksi = Transaksi::with(['detail_transaksi' => function($query){
+            $query->where('cancelled', '0');
+        }, 'Customer', 'Kurir'])
+            ->where('no_meja', 0)
+            ->orderBy('created_at', 'desc')
+            ->get();
+            // return $transaksi;
         return view('dashboard.transaksi.pesanan_online', compact('transaksi'));
 
         // return $transaksi;
@@ -135,7 +140,9 @@ class TransaksiController extends Controller
     public function detail($id)
     {
 
-        $penjualan = Transaksi::with(['detail_transaksi', 'detail_transaksi', 'Customer'])
+        $penjualan = Transaksi::with(['detail_transaksi' => function($query){
+            $query->where('cancelled', '0');
+        }, 'detail_transaksi', 'Customer'])
             ->where('kode_tr', $id)
             ->first();
         // return $penjualan;

@@ -383,7 +383,7 @@ class ApiController extends Controller
         $valid2 = false;
 
         if ($kode == '0') {
-            // 
+            //
 
             $statusPesanan = $transaksi->status_pesanan;
             $statusKonfirm = $transaksi->status_konfirm;
@@ -1013,7 +1013,8 @@ class ApiController extends Controller
                 'menu.diskon as diskon',
                 'transaksi.status_pengiriman as status',
                 'detail_transaksi.status_konfirm as status_detail',
-                'detail_transaksi.catatan'
+                'detail_transaksi.catatan',
+                'detail_transaksi.cancelled'
             )
                 ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
                 ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
@@ -1021,6 +1022,7 @@ class ApiController extends Controller
                 ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
                 ->where('kantin.id_kantin', $id_kantin)
                 ->where('transaksi.status_pengiriman', 'proses')
+                ->where('detail_transaksi.cancelled', '=', '0')
                 ->orderBy('detail_transaksi.created_at', 'DESC')
                 ->get();
 
@@ -1294,16 +1296,16 @@ class ApiController extends Controller
         $now = Carbon::now();
         $sevenAM = $now->copy()->setHour(7)->setMinute(0)->setSecond(0);
         $threePM = $now->copy()->setHour(15)->setMinute(30)->setSecond(0);
-        
+
         // $formatTanggal = $tanggalSekarang->format('Y-m-d');
         $tanggalSekarang = Carbon::now()->toDateString();
 
         $dataJadwal = JadwalLiburKantin::whereDate('tanggal_awal', '<=', $tanggalSekarang)
         ->whereDate('tanggal_akhir', '>=', $tanggalSekarang)
         ->first();
-        
+
         if (($dataJadwal)||($dataJadwal!= null)) {
-           
+
 
 
             return response()->json([
@@ -1311,7 +1313,7 @@ class ApiController extends Controller
                 'message' => 'not success fetch data',
                 'code' => 400
             ], 400);
-            
+
         }elseif ($tanggalSekarangg->isWeekend()) {
             return response()->json([
                 'data' => 'Tidak Dapat memesan,Dikarnakan Weekend',
@@ -1319,7 +1321,7 @@ class ApiController extends Controller
                 'code' => 400
             ], 400);
         }elseif ($now->between($sevenAM, $threePM)) {
-            
+
             return response()->json([
                 'data' => 'Di Jam Operasional',
                 'message' => 'success fetch data',
@@ -1332,8 +1334,8 @@ class ApiController extends Controller
                     'message' => 'not success fetch data',
                     'code' => 400
                 ], 400);
-          
-            
+
+
             }
     }
 
@@ -1350,7 +1352,7 @@ class ApiController extends Controller
 
 
     public function getLastVersion(){
-        $version = VersionMobile::get()->last();       
+        $version = VersionMobile::get()->last();
         return $this->sendMassage($version , 200 , true);
     }
 }

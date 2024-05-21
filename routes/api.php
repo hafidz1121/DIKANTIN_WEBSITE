@@ -75,6 +75,9 @@ Route::prefix('menu')->group(function () {
 });
 Route::get('/datakantin', [ApiMenuController::class, 'datakantin']);
 
+// cancelled transaction
+Route::post('/cancelled/transaksi', [ApiTransaction::class, 'cancelledTransaksi']);
+
 Route::prefix('transaction')->group(function () {
     Route::post('/', [ApiTransaction::class, 'transaksiCustomer']);
     Route::post('/OnlineDitempat', [ApiTransaction::class, 'transaksiCustomerOnlineDiTempat']);
@@ -87,6 +90,9 @@ Route::prefix('transaction')->group(function () {
 
     // Select Hours Now 
     Route::post('/setOperationHour', [ApiController::class, 'operationalHour']);
+
+    // cancelled 
+    // Route::get('/cancelled', [ApiTransaction::class, 'cancelledTransaksi']);
 
     // List Pesanan
     Route::get('/belumBayar', [ApiTransaction::class, 'pesananBelumBayar']);

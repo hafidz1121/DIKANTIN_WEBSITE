@@ -34,57 +34,47 @@
     <table>
         <thead>
             <tr>
-                <th colspan="5"
-                    style="
-              text-align: center;
-              font-size: 12px;
-              background-color: yellow;
-            ">
-                    Laporan Rekapitulasi
-                </th>
-            </tr>
-            <tr>
                 <th>No</th>
-                <th>Kode Transaksi</th>
-                <th>Kantin</th>
-                <th>Metode</th>
-                <th>Jumlah</th>
+                <th>No Daftar</th>
+                <th>Nama</th>
+
+                <th>SPI</th>
+                <th>SPP</th>
+                <th>Total Bayar</th>
+                <th>Bayar di</th>
+                <th>Tahun</th>
+                <th>No teller</th>
+                <th>Bukti Bayar</th>
+                <th>Aksi</th>
+
             </tr>
         </thead>
         <tbody>
-            @php $totalJual = 0; @endphp
-            <!-- Add your table rows here -->
-            @foreach ($data as $item)
-                @php $totalJual += $item->total; @endphp
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    <td>{{ $item->kode }}</td>
-                    <td>{{ $item->nama_kantin }}</td>
-                    <td>{{ $item->metode }}</td>
-                    <td>{{ $item->total }}</td>
+            {{-- @php
+            $offset = ($data->currentPage() - 1) * $data->perPage();
+        @endphp --}}
+        @foreach ($data as $item)
+            <tr>
+                <td>{{$loop->iteration }}</td>
+                
+                    <td>{{ $item->pendaftar }}</td>
+                    <td>{{ $item->Camaba->nama }}</td>
+                    <td>{{ $item->spi }}</td>
+                    <td>{{ $item->spp }}</td>
+                    <td>{{ $item->spp + $item->spi }}</td>
+                    @if ($item->bayar_di == 0)
+                        <td>ATM</td>
+                    @elseif($item->bayar_di == 1)
+                        <td>BANK</td>
+                    @else
+                        <td> e banking</td>
+                    @endif
+                    <td>{{ $item->t_ajaran }}</td>
+
+                    <td>{{ $item->id_teller }}</td>
+                    
                 </tr>
             @endforeach
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td style="text-align: end; ">Total Harga jual</td>
-                <td style="text-align: end; ">{{ number_format($totalJual) }}</td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td style="text-align: end; ">Total Harga Pokok</td>
-                <td style="text-align: end; ">{{ number_format($totalPokok) }}</td>
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td style="text-align: end; ">Total Keuntungan</td>
-                <td style="text-align: end; ">{{ number_format($pendapatan) }}</td>
-            </tr>
         </tbody>
     </table>
 </body>

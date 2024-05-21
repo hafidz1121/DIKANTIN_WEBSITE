@@ -117,7 +117,7 @@ class DashboardController extends Controller
             detail_transaksi.subtotal_hargapokok,
             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
         )) AS total,
-        menu.id_kantin,kantin.nama as nama_kantin
+        menu.id_kantin
     ')
                 ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
@@ -128,7 +128,6 @@ class DashboardController extends Controller
                 ->get();
 
         }
-        // dd($pendapatan_kantin);
 
 
         $pendapatan_kantin1 = DB::table('detail_transaksi')
