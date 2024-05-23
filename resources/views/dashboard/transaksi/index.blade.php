@@ -70,7 +70,7 @@
                                     <form action="/transaksi/{{ $item->kode_tr }}" method="post" class="delete-form">
                                         @method('DELETE')
                                         @csrf
-                                        <input type="hidden" name="id" value="{{ $item->id }}">
+                                        <input type="hidden" name="id" value="{{ $item->kode_tr }}">
 
                                         <button class="btn btn-danger btn-sm m-0 delete-button" type="submit">
                                             <i class="fa-solid fa-trash-can"></i> Hapus</button>
