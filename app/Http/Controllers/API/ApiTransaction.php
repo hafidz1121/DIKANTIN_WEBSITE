@@ -854,6 +854,30 @@ class ApiTransaction extends Controller
                     'total_harga' => $totalHarga,
                     'kembalian' => $kembalian,
                 ]);
+            // Mengirim notifikasi ke pengguna
+            $this->service->sendNotifToSpesidicToken(
+                $user->token_fcm,
+                Notification::create('Pembatalan Pesanan', 'Pesanan Anda telah dibatalkan')
+                ,
+                [
+                    'kode_tr' => $request->kode_tr,
+                    'kode_menu' => $request->kode_menu
+                ]
+            );
+
+            // Mengirim notifikasi ke kantin
+            $kantinMenu = Menu::find($request->kode_menu);
+            $userKantin = User::with('Kantin')->where('id_kantin', $kantinMenu->id_kantin)->first();
+
+            $this->service->sendNotifToSpesidicToken(
+                $userKantin->token_fcm,
+                Notification::create('Pembatalan Pesanan', 'Ada pesanan yang dibatalkan')
+                ,
+                [
+                    'kode_tr' => $request->kode_tr,
+                    'kode_menu' => $request->kode_menu
+                ]
+            );
 
             return response()->json([
                 'status' => "Berhasil cancel barang",
