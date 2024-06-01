@@ -2,7 +2,7 @@ name: Test and Deploy to Staging
 
 on:
   push:
-    branches: [ "stagging" ]
+    branches: [ "staging" ]
 
 jobs:
   tests:
@@ -43,8 +43,13 @@ jobs:
       uses: actions/checkout@v4
     - name: Deploy to staging
       run: |
-        whoami
         pwd
-        ls -l
+        ll
+        git branch
+    # - name: Run docker-compose.staging.yml
+    #   run: |
+    #     docker-compose -f docker-compose.staging.yml down
+    #     docker-compose -f docker-compose.staging.yml up -d
+
 
 
