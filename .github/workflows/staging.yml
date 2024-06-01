@@ -41,15 +41,10 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-    - name: Deploy to staging
+    - name: Run docker-compose.staging.yml
       run: |
-        pwd
-        ll
-        git branch
-    # - name: Run docker-compose.staging.yml
-    #   run: |
-    #     docker-compose -f docker-compose.staging.yml down
-    #     docker-compose -f docker-compose.staging.yml up -d
+        docker compose -f docker-compose.staging.yml down
+        docker compose -f docker-compose.staging.yml up -d
 
 
 
