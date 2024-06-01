@@ -41,12 +41,12 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-    - name: Go to the directory
-      run: cd ~/dikantin-web
-    - name: Update the repository
-      run: git pull origin staging
-    - name: Restart the services
-      run: docker compose -f docker-compose.staging.yml restart
+    - name: Go to the directory update the repository and restart the services
+      run: |
+        cd ~/dikantin-web
+        pwd
+        git pull origin staging
+        docker compose -f docker-compose.staging.yml restart
 
 
 
