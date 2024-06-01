@@ -2,7 +2,7 @@ name: Test and Deploy to Staging
 
 on:
   push:
-    branches: [ "stagging" ]
+    branches: [ "staging" ]
 
 jobs:
   tests:
@@ -35,16 +35,16 @@ jobs:
         DB_DATABASE: database/database.sqlite
       run: php artisan test
 
-  deploy:
-    runs-on: self-hosted
-    needs: tests
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-    - name: Deploy to staging
-      run: |
-        whoami
-        pwd
-        ls -l
+  # deploy:
+  #   runs-on: self-hosted
+  #   needs: tests
+  #   steps:
+  #   - name: Checkout repository
+  #     uses: actions/checkout@v4
+  #   - name: Run docker-compose.staging.yml
+  #     run: |
+  #       docker-compose -f docker-compose.staging.yml down
+  #       docker-compose -f docker-compose.staging.yml up -d
+
 
 
