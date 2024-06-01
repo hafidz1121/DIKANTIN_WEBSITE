@@ -1,19 +1,19 @@
 version: '3.8'
 
 services:
-  laravel:
+  dikantin:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: laravel
+    container_name: dikantin
     restart: unless-stopped
     tty: true
     volumes:
       - ./:/var/www/html
 
-  nginx:
-    image: nginx:latest
-    container_name: nginx
+  nginx_dikantin:
+    image: nginx:alpine
+    container_name: nginx_dikantin
     restart: unless-stopped
     tty: true
     ports:
@@ -24,8 +24,8 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       - ./nginx:/etc/ssl/private
     depends_on:
-      - laravel
+      - dikantin
 
 networks:
   default:
-    name: laravel
+    name: dikantin
