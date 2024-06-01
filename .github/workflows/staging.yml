@@ -41,10 +41,13 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-    - name: Copy .env
-      run: cp /home/adm-cicd/.env.dikantin .env
-    - name: restart the container
-      run: docker restart dikantin_staging
+    - name: Go to the directory
+      run: cd ~/dikantin-web
+    - name: Update the repository
+      run: git pull origin main
+    - name: Restart the services
+      run: docker compose -f docker-compose.staging.yml restart
+
 
 
 
