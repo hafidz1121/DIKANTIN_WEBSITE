@@ -43,12 +43,10 @@ jobs:
       uses: actions/checkout@v4
     - name: Go to the directory
       run: cd ~/dikantin-web
-    - name: check the directory
-      run: git branch
-    # - name: Update the repository
-    #   run: git pull origin main
-    # - name: Restart the services
-    #   run: docker compose -f docker-compose.staging.yml restart
+    - name: Update the repository
+      run: git pull origin staging
+    - name: Restart the services
+      run: docker compose -f docker-compose.staging.yml restart
 
 
 
