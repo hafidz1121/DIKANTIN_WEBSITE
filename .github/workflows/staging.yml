@@ -41,10 +41,10 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-    - name: Run docker-compose.staging.yml
-      run: |
-        docker compose -f docker-compose.staging.yml down
-        docker compose -f docker-compose.staging.yml up -d
+    - name: Copy .env
+      run: cp /home/adm-cicd/.env.dikantin .env
+    - name: restart the container
+      run: docker restart dikantin_staging
 
 
 
