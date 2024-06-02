@@ -16,6 +16,7 @@
                     
                         <th>ID Kantin</th>
                         <th>Nama Kantin</th>
+                        <th>status kantin</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -24,6 +25,13 @@
                         <tr>
                             <th>{{ $item->id_kantin }}</th>
                             <th>{{ $item->nama }}</th>
+                            @if ($item->status == 1)
+                            <th><button class="btn btn-success" onclick="ubahstatus({{ $item->id_kantin }})">Buka</button></th>
+                            
+                            @else
+                            <th><button class="btn btn-danger" onclick="ubahstatus({{ $item->id_kantin }})">tutup</button></th>
+                                
+                            @endif
                             <th>
                                 <a href="{{url('/').'/kantin/'.$item->id_kantin}}" class="btn btn-primary">edit</a>
                                 <form action="" method="post">
@@ -141,5 +149,10 @@
         //         }
         //     })
         // }
+
+
+        function ubahstatus(id) { 
+            window.location.href = `/ubah_status/${id}`;
+         }
     </script>
 @endpush
