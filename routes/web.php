@@ -48,7 +48,7 @@ Auth::routes();
 Route::middleware(['auth', 'auth.session'])->group(function () {
 
 
-    Route::get("/kantin", [KantinController::class, "index"]);
+    Route::get("/kantin", [KantinController::class, "index"])->name("halaman_kantin");
     Route::get("/kantin/{id}", [KantinController::class, "edit"])->name('kantin-edit');
     Route::put("/kantin/{id}", [KantinController::class, "update"]);
     Route::delete("kantin", [KantinController::class, "destroy"]);
@@ -190,6 +190,7 @@ Route::post('/tambahjadwal',[JadwalLiburKantin::class,'tambahdata']);
 Route::post('/editjadwal',[JadwalLiburKantin::class,'editdata']);
 Route::delete('/hapusjadwal/{id}', [JadwalLiburKantin::class,'hapusjadwal']);
 
+Route::get('/ubah_status/{id}', [KantinController::class, 'ubahstatus']);
 
 
 });
