@@ -8,6 +8,7 @@ use Dotenv\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator as FacadesValidator;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class KantinController extends Controller
 {
@@ -130,6 +131,24 @@ class KantinController extends Controller
             'message' => $message,
             'code' => 401
         ], 401);
+    }
+
+    public function ubahstatus($id) {
+
+        $status="";
+        $kantin=Kantin::findOrFail($id);
+        if ($kantin->status == 1) {
+            $status=0;
+        } else {
+            $status=1;
+        }
+
+        $kantin->status=$status;
+        $kantin->save();
+        Alert::success('Success', 'Berhasil Ubah Status Kantin');
+        return redirect()->route("halaman_kantin");
+        
+        
     }
 
 

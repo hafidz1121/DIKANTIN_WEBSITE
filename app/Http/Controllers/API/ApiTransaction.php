@@ -835,7 +835,7 @@ class ApiTransaction extends Controller
         $transaksi = Transaksi::where("kode_tr", $request->kode_tr)->first();
 
         $totalHarga = (int) $transaksi->total_harga - $checkData->subtotal_bayar;
-        $kembalian = (int) $transaksi->total_bayar - $totalHarga;
+        $kembalian = (int) $transaksi->total_bayar - $totalHarga - $transaksi->total_biaya_kurir;
 
         if (!$token) {
             return $this->sendMassage('Tolong masukkan token', 401, false);
