@@ -35,21 +35,19 @@ jobs:
         DB_DATABASE: database/database.sqlite
       run: php artisan test
   
-  # deploy:
-  #   runs-on: self-hosted
-  #   needs: build
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-  #     - name: Deploy to production
-  #       uses: appleboy/ssh-action@v1.0.3
-  #       with:
-  #         host: ${{ secrets.SSH_HOST }}
-  #         username: ${{ secrets.SSH_USERNAME }}
-  #         password: ${{ secrets.SSH_PASSWORD }}
-  #         script: |
-  #           cd cerdas-cermat
-  #           docker compose down
-  #           docker rmi ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-  #           docker volume rm cerdas-cermat_cerdascermat
-  #           docker compose up -d
+  deploy:
+    runs-on: self-hosted
+    needs: tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Deploy to production
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            cd DiKantin
+            git pull origin main
+            docker compose restart

@@ -1,19 +1,26 @@
 version: '3.8'
 
 services:
-  dikantin:
+  dikantin_production:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: dikantin
+    container_name: dikantin_production
     restart: unless-stopped
     tty: true
     volumes:
       - ./:/var/www/html
+    networks:
+      - default
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://10.10.0.67:3100/loki/api/v1/push"
+        loki-external-labels: "container_name=dikantin_production"
 
-  nginx_dikantin:
+  nginx_dikantin_production:
     image: nginx:alpine
-    container_name: nginx_dikantin
+    container_name: nginx_dikantin_production
     restart: unless-stopped
     tty: true
     ports:
@@ -24,8 +31,15 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       - ./nginx:/etc/ssl/private
     depends_on:
-      - dikantin
+      - dikantin_production
+    networks:
+      - default
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://10.10.0.67:3100/loki/api/v1/push"
+        loki-external-labels: "container_name=nginx_dikantin_production"
 
 networks:
   default:
-    name: dikantin
+    name: dikantin_network_production

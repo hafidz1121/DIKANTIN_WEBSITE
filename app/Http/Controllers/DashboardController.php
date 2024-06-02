@@ -117,7 +117,7 @@ class DashboardController extends Controller
             detail_transaksi.subtotal_hargapokok,
             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
         )) AS total,
-        menu.id_kantin
+        menu.id_kantin, kantin.nama as nama_kantin
     ')
                 ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
@@ -130,139 +130,139 @@ class DashboardController extends Controller
         }
 
 
-        $pendapatan_kantin1 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 1)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
-        $pendapatan_kantin2 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 2)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin1 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 1)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
+        // $pendapatan_kantin2 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 2)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin3 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 3)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin3 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 3)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin4 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 4)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin4 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 4)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin5 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 5)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin5 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 5)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin6 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 6)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin6 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 6)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin7 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 7)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin7 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 7)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin8 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 8)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin8 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 8)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
-        $pendapatan_kantin9 = DB::table('detail_transaksi')
-            ->selectRaw('
-                SUM(IF(
-                    menu.diskon IS NULL OR menu.diskon = 0,
-                    detail_transaksi.subtotal_hargapokok,
-                    detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
-                )) AS total
-            ')
-            ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
-            ->where('menu.id_kantin', '=', 9)
-            ->where('transaksi.status_pengiriman', '=', 'terima')
-            ->whereDate('transaksi.tanggal', '=', now()->toDateString())
-            ->get();
+        // $pendapatan_kantin9 = DB::table('detail_transaksi')
+        //     ->selectRaw('
+        //         SUM(IF(
+        //             menu.diskon IS NULL OR menu.diskon = 0,
+        //             detail_transaksi.subtotal_hargapokok,
+        //             detail_transaksi.subtotal_hargapokok - (menu.diskon / 100 * detail_transaksi.subtotal_hargapokok)
+        //         )) AS total
+        //     ')
+        //     ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+        //     ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
+        //     ->where('menu.id_kantin', '=', 9)
+        //     ->where('transaksi.status_pengiriman', '=', 'terima')
+        //     ->whereDate('transaksi.tanggal', '=', now()->toDateString())
+        //     ->get();
 
         $sumTotal = DB::table('detail_transaksi')
             ->selectRaw('
@@ -317,7 +317,7 @@ class DashboardController extends Controller
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
         $pendapatan_seluruh = $sumTotal - $sumTotalPokok;
-
+$total_qris=$sumTotalq - $sumTotalPokokq;
         $komisi_jti = $pendapatan_seluruh * (45 / 100);
         $komisi_dwp = $pendapatan_seluruh * (55 / 100);
 
@@ -337,6 +337,7 @@ class DashboardController extends Controller
             'Total_ongkir' => $Total_ongkir,
             'pendapatan_kantin' => $pendapatan_kantin,
             'saldoQris' => $saldoQris,
+            
             // 'kantin1' => $pendapatan_kantin1,
             // 'kantin2' => $pendapatan_kantin2,
             // 'kantin3' => $pendapatan_kantin3,
