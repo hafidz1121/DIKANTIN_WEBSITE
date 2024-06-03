@@ -236,6 +236,9 @@
                                 <span> Kasir </span>
                             </a>
                         </li>
+                        <li class="side-nav-item text-white">
+                            <a href="/kantin" class="side-nav-link text-white fw-bold">Kantin</a>
+                        </li>
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#transaksi" aria-expanded="false"
                                 aria-controls="transaksi" class="side-nav-link text-white fw-bold">
@@ -285,6 +288,7 @@
                                 </ul>
                             </div>
                         </li>
+                       
                         <li class="side-nav-item text-white">
                             <a href="/keuangan" class="side-nav-link text-white fw-bold">
                                 <i class="uil-receipt-alt"></i>
