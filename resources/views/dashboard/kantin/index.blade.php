@@ -17,7 +17,10 @@
                         <th>ID Kantin</th>
                         <th>Nama Kantin</th>
                         <th>status kantin</th>
+                        @if (auth()->user()->id_role == 1)
+                            
                         <th>Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -32,6 +35,8 @@
                             <th><button class="btn btn-danger" onclick="ubahstatus({{ $item->id_kantin }})">tutup</button></th>
                                 
                             @endif
+                            @if (auth()->user()->id_role == 1)
+                                
                             <th>
                                 <a href="{{url('/').'/kantin/'.$item->id_kantin}}" class="btn btn-primary">edit</a>
                                 <form action="" method="post">
@@ -41,6 +46,7 @@
                                     <button type="submit" class="btn btn-danger">Hapus</button>
                                 </form>
                             </th>
+                            @endif
                         </tr>
                     @endforeach
                 </tbody>
