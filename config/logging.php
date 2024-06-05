@@ -70,7 +70,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'formatter' => \Monolog\Formatter\JsonFormatter::class,
-            'days' => 14,
+            'days' => 7,
             'replace_placeholders' => true,
         ],
 
