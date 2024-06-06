@@ -489,7 +489,7 @@ class ApiController extends Controller
                 }
             }
 
-            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->get()->toArray();
+            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
 
             foreach ($validatePesanan as $key => $value) {
                 if ($value['status_konfirm'] != null) {
@@ -776,6 +776,7 @@ class ApiController extends Controller
                     ->where('detail_transaksi.kode_tr', $kodeTransaksi)
                     ->where('menu.id_kantin', $kantin)
                     ->where('detail_transaksi.kode_menu', $kodeMenu)
+                    ->where('detail_transaksi.cancelled', '0')
                     ->first();
 
                 if (isset($statusKonfirm)) {
@@ -794,7 +795,7 @@ class ApiController extends Controller
                 }
             }
 
-            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->get()->toArray();
+            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
 
             foreach ($validatePesanan as $key => $value) {
                 if ($value['status_konfirm'] != null) {
@@ -822,7 +823,12 @@ class ApiController extends Controller
                     'status_konfirm' => '3',
                     'status_pengiriman' => 'terima'
                 ]);
-                $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)->with('detail_transaksi', 'detail_transaksi.menu.kantin')->first();
+                $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)
+                    ->with(['detail_transaksi' => function($query) {
+                        $query->where('cancelled', '0');
+                    }, 'detail_transaksi.menu.kantin'])
+                    ->first();
+
                 foreach ($dataTransaksi->detail_transaksi as $key => $value) {
                     # code...
                     $currentCanteen = $value->menu->kantin;
@@ -1016,15 +1022,16 @@ class ApiController extends Controller
                 'detail_transaksi.catatan',
                 'detail_transaksi.cancelled'
             )
-                ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
-                ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-                ->leftJoin('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
-                ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
-                ->where('kantin.id_kantin', $id_kantin)
-                ->where('transaksi.status_pengiriman', 'proses')
-                ->where('detail_transaksi.cancelled', '=', '0')
-                ->orderBy('detail_transaksi.created_at', 'DESC')
-                ->get();
+            ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
+            ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+            ->leftJoin('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
+            ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
+            ->where('kantin.id_kantin', $id_kantin)
+            ->where('transaksi.status_pengiriman', 'proses')
+            ->where('detail_transaksi.cancelled', '=', '0')
+            ->distinct()
+            ->orderBy('detail_transaksi.created_at', 'DESC')
+            ->get();
 
             // Konversi data menjadi format JSON dan kembalikan
             return $this->sendMassage($dataList, 200, true);
