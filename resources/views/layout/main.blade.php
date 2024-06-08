@@ -171,6 +171,13 @@
                                 <span> Keuangan </span>
                             </a>
                         </li>
+                        <li class="side-nav-title side-nav-item text-white">Mobile Apps</li>
+                        <li class="side-nav-item text-white">
+                            <a href="/mobileapp" class="side-nav-link text-white fw-bold">
+                                <i class="uil-receipt-alt"></i>
+                                <span> Versi </span>
+                            </a>
+                        </li>
                         <li class="side-nav-title side-nav-item text-white">User Akses</li>
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarUser" aria-expanded="false"
@@ -250,19 +257,19 @@
                                 <ul class="side-nav-second-level text-white">
                                     <li>
                                         <a href="{{ route('online') }}" class="side-nav-link text-white fw-bold">
-                                     
+
                                             <span> Data Transaksi Online </span>
                                         </a>
                                     </li>
                                     {{-- <li>
                                         <a href="{{ route('online_tanpakurir') }}" class="side-nav-link text-white fw-bold">
-                                       
+
                                             <span> Transaksi Online Tanpa kurir</span>
                                         </a>
                                     </li> --}}
                                     <li>
                                         <a href="{{ route('riwayat') }}" class="side-nav-link text-white fw-bold">
-                                     
+
                                             <span> Data Transaksi Offline</span>
                                         </a>
                                         </a>
@@ -270,8 +277,8 @@
                                 </ul>
                             </div>
                         </li>
-                   
-                 
+
+
 
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarEcommerce" aria-expanded="false"
@@ -288,7 +295,7 @@
                                 </ul>
                             </div>
                         </li>
-                       
+
                         <li class="side-nav-item text-white">
                             <a href="/keuangan" class="side-nav-link text-white fw-bold">
                                 <i class="uil-receipt-alt"></i>

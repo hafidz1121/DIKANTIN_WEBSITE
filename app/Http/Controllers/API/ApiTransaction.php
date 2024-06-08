@@ -644,7 +644,12 @@ class ApiTransaction extends Controller
             return $this->sendMassage('Token tidak valid', 401, false);
         }
 
-        $transaksi = Transaksi::with('detail_transaksi.Menu')
+        $transaksi = Transaksi::with([
+            'detail_transaksi' => function ($query) {
+                $query->where('cancelled', '0');
+            },
+            'detail_transaksi.Menu'
+        ])
             ->leftJoin('customer', 'customer.id_customer', '=', 'transaksi.id_customer')
             ->where('transaksi.id_kurir', '=', $user->id_kurir)
             ->where('transaksi.status_konfirm', '1')
@@ -695,7 +700,12 @@ class ApiTransaction extends Controller
             return $this->sendMassage('Token tidak valid', 401, false);
         }
 
-        $transaksi = Transaksi::with('detail_transaksi.Menu')
+        $transaksi = Transaksi::with([
+            'detail_transaksi' => function ($query) {
+                $query->where('cancelled', '0');
+            },
+            'detail_transaksi.Menu'
+        ])
             ->leftJoin('customer', 'customer.id_customer', '=', 'transaksi.id_customer')
             ->where('transaksi.id_kurir', '=', $user->id_kurir)
             ->where(function ($query) {
@@ -704,7 +714,7 @@ class ApiTransaction extends Controller
             })
             ->where('transaksi.status_konfirm', '2')
             ->where('transaksi.status_pesanan', '3')
-            ->groupBy('transaksi.kode_tr')
+            // ->groupBy('transaksi.kode_tr')
             ->orderBy('transaksi.created_at', 'desc')
             ->get();
 
@@ -750,13 +760,18 @@ class ApiTransaction extends Controller
             return $this->sendMassage('Token tidak valid', 401, false);
         }
 
-        $transaksi = Transaksi::with('detail_transaksi.Menu')
+        $transaksi = Transaksi::with([
+            'detail_transaksi' => function ($query) {
+                $query->where('cancelled', '0');
+            },
+            'detail_transaksi.Menu'
+        ])
             ->leftJoin('customer', 'customer.id_customer', '=', 'transaksi.id_customer')
             ->where('transaksi.id_kurir', '=', $user->id_kurir)
             ->where('transaksi.status_pengiriman', 'terima')
             ->where('transaksi.status_konfirm', '3')
             ->where('transaksi.status_pesanan', '3')
-            ->groupBy('transaksi.kode_tr')
+            // ->groupBy('transaksi.kode_tr')
             ->orderBy('transaksi.created_at', 'desc')
             ->get();
 

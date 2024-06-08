@@ -11,6 +11,8 @@ class VersionMobile extends Model
 
 
     protected $table = 'version_mobile';
-
-
+    public $incrementing = true;
+    public $timestamps = true;
+    protected $quarded = [];
+    protected $fillable = ["version_number","keterangan",'created_at', 'updated_at'];
 }
