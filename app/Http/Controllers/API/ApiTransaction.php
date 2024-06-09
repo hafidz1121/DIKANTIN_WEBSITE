@@ -839,6 +839,8 @@ class ApiTransaction extends Controller
 
     public function cancelledTransaksi(Request $request)
     {
+        $valid = false;
+        $kodeTransaksi = $request->kode_tr;
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
 
@@ -893,6 +895,50 @@ class ApiTransaction extends Controller
                     'kode_menu' => $request->kode_menu
                 ]
             );
+
+            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
+
+            foreach ($validatePesanan as $key => $value) {
+                if ($value['status_konfirm'] != null) {
+                    if ($value['status_konfirm'] == 'selesai') {
+                        $valid = true;
+                    } else {
+                        $valid = false;
+                        break;
+                    }
+                } else {
+                    $valid = false;
+                    break;
+                }
+            }
+
+            $temp = [
+                'valid' => $valid
+            ];
+
+            array_push($validatePesanan, $temp);
+
+            if ($valid == true) {
+                Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                    'id_kurir' => '3219',
+                    'status_pesanan' => '3',
+                ]);
+                $kurir = Kurir::find('3219');
+                if (isset($transaksiCustomer->Customer->token_fcm)) {
+                    $this->service->sendNotifToSpesidicToken($transaksi->Customer->token_fcm, Notification::create("Pesanan Sudah Dimasak", "Pesananmu Sedang Menunggu Kurir mohon bersabar"), [
+                        'kode_tr' => $kodeTransaksi,
+                    ]);
+                } else {
+                    // user belum memiliki token
+                }
+
+                if (isset($kurir->token_fcm)) {
+                    $this->service->sendNotifToSpesidicToken($kurir->token_fcm, Notification::create("Ada Pesanan", "Segera ambil pesanan kamu dan antar ke customer yaa"), [
+                        'kode_tr' => $kodeTransaksi,
+                    ]);
+                }
+
+            }
 
             return response()->json([
                 'status' => "Berhasil cancel barang",
