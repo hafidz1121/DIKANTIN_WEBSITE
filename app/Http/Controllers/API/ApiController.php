@@ -1400,7 +1400,8 @@ class ApiController extends Controller
                 'transaksi.status_pengiriman as status',
                 'detail_transaksi.status_konfirm as status_detail',
                 'detail_transaksi.catatan',
-                'detail_transaksi.cancelled'
+                'detail_transaksi.cancelled',
+                'detail_transaksi.created_at',
             )
             ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')

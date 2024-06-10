@@ -27,10 +27,12 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', '=', $id_kantin)
                 ->where('status_pengiriman', 'terima')
+                ->where('detail_transaksi.cancelled', '0')
                 ->orderBy('transaksi.created_at', 'desc')
                 ->select(
                     'menu.foto as foto',
                     'detail_transaksi.kode_tr AS id_detail,',
+                    'detail_transaksi.cancelled',
                     'transaksi.created_at as tanggal',
                     'transaksi.kode_tr',
                     'customer.nama as pembeli',
@@ -66,6 +68,7 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', $id_kantin)
                 ->where('status_pengiriman', $status)
+                ->where('detail_transaksi.cancelled', '0')
                 ->whereDate('transaksi.created_at', Carbon::now()->format('d'))
                 ->orderBy('transaksi.created_at', 'desc')
                 ->select(
@@ -106,6 +109,7 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('kantin.id_kantin', $id_kantin)
                 ->where('status_pengiriman', 'terima')
+                ->where('detail_transaksi.cancelled', '0')
                 ->whereDate('transaksi.created_at', Carbon::now()->format('Y-m-d'))
                 ->orderBy('transaksi.created_at', 'desc')
                 ->count();
@@ -174,6 +178,7 @@ class ApiDikantinOld extends Controller
                 ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
                 ->where('kantin.id_kantin', $id_kantin)
                 ->where('transaksi.status_pengiriman', 'terima')
+                ->where('cancelled', '0')
                 ->whereMonth('transaksi.created_at', Carbon::now()->format('m'))
                 ->whereYear('transaksi.created_at', Carbon::now()->format('Y'))
                 ->selectRaw('SUM(detail_transaksi.QTY) as jumlah, DAY(transaksi.created_at) as tanggal')
@@ -200,6 +205,7 @@ class ApiDikantinOld extends Controller
             ->whereBetween('transaksi.created_at', [$tglMulai, $tglSelesai])
             ->where('kantin.id_kantin', $idKantin)
             ->where('transaksi.status_pengiriman', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->select(
                 'transaksi.created_at as tanggal',
                 'transaksi.kode_tr as nomer_penjualan',
@@ -209,6 +215,7 @@ class ApiDikantinOld extends Controller
                 'menu.nama as pesanan',
                 'menu.harga as harga_satuan',
                 'detail_transaksi.QTY as jumlah',
+                'detail_transaksi.cancelled',
                 'menu.diskon as diskon',
                 'transaksi.status_pengiriman as status'
             )
@@ -220,6 +227,7 @@ class ApiDikantinOld extends Controller
         $sumTotal = DetailTransaksi::leftJoin('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
             ->where('menu.id_kantin', $idKantin)
+            ->where('cancelled', '0')
             ->whereBetween('transaksi.created_at', [$tglMulai, $tglSelesai])
             ->selectRaw('SUM(IF(
             menu.diskon IS NULL OR menu.diskon = 0,
@@ -378,6 +386,7 @@ class ApiDikantinOld extends Controller
             'menu.harga_pokok as harga',
             'detail_transaksi.QTY',
             'detail_transaksi.subtotal_hargapokok',
+            'detail_transaksi.cancelled',
             'transaksi.status_pengiriman',
             'customer.nama AS customer_name',
             'customer.no_telepon',
@@ -390,6 +399,7 @@ class ApiDikantinOld extends Controller
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->where('kantin.id_kantin', $kantin->id_kantin)
             ->where('transaksi.status_pengiriman', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereMonth('transaksi.created_at', Carbon::now()->format('m'))
             ->orderBy('transaksi.created_at', 'desc')->get();
 
@@ -431,6 +441,7 @@ class ApiDikantinOld extends Controller
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->where('kantin.id_kantin', $kantin->id_kantin)
             ->where('status_pengiriman', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.created_at', Carbon::now()->format('Y-m-d'))
             ->orderBy('transaksi.created_at', 'desc')
             ->count();
@@ -464,6 +475,7 @@ class ApiDikantinOld extends Controller
                 'menu.harga_pokok as harga',
                 'detail_transaksi.QTY',
                 'detail_transaksi.subtotal_hargapokok',
+                'detail_transaksi.cancelled',
                 'transaksi.status_pengiriman',
                 'customer.nama AS customer_name',
                 'customer.no_telepon',

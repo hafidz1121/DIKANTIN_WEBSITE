@@ -33,6 +33,7 @@ class KeuanganController extends Controller
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->whereIn('kantin.id_kantin', $kantinIDs)
             ->where('status_pengiriman', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.created_at', Carbon::now()->format('Y-m-d'))
             ->groupBy('kantin.id_kantin') // Grupkan berdasarkan kantin
             ->select(
