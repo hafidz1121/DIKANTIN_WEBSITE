@@ -896,6 +896,7 @@ class ApiController extends Controller
         $kantin = $request->kantin;
         $kodeMenu = $request->kode_menu;
         $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
         $valid = false;
 
         if (isset($kantin, $kodeMenu, $kodeTransaksi)) {
@@ -968,6 +969,7 @@ class ApiController extends Controller
         $kantin = $request->kantin;
         $kodeMenu = $request->kode_menu;
         $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
         $valid = false;
 
         if (isset($kantin, $kodeMenu, $kodeTransaksi)) {

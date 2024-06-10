@@ -843,6 +843,7 @@ class ApiTransaction extends Controller
         $kodeTransaksi = $request->kode_tr;
         $token = $request->bearerToken();
         $user = Customer::where('token', $token)->first();
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
 
         $checkData = DetailTransaksi::where('kode_tr', $request->kode_tr)
             ->where('kode_menu', $request->kode_menu)
