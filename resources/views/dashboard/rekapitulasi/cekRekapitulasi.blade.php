@@ -25,10 +25,10 @@
                     <a href="" class="btn btn-primary" id="btn-cetak"
                         onclick="this.href='/cekRekapitulasi/cetak/'+document.getElementById('tglMulai').value + '/' + document.getElementById('tglSelesai').value">Proses
                     </a>
-                    <button type="button" class="btn-cetak btn btn-warning" data-bs-toggle="modal"
+                    {{-- <button type="button" class="btn-cetak btn btn-warning" data-bs-toggle="modal"
                         data-bs-target="#exampleModal">
                         Cetak Excel
-                    </button>
+                    </button> --}}
                 </div>
             </div>
             <table class="table table-striped table-hover w-100 nowrap" width="100%" id="table-menu"
@@ -103,7 +103,7 @@
     </div>
 
 
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    {{-- <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -130,7 +130,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </div> --}}
 
 @endsection
 

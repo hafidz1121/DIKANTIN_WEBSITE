@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $tanggalSekarang = Carbon::now();
 
         // $totalPendapatan = Transaksi::getTotalPendapatanByTanggal(date('Y-m-d'));
-        $totalMenu = DetailTransaksi::whereDate('created_at', $tanggalSekarang)->sum('QTY');
+        $totalMenu = DetailTransaksi::whereDate('created_at', $tanggalSekarang)->where('detail_transaksi.cancelled', '0')->sum('QTY');
         $Total_ongkir = Transaksi::whereDate('created_at', $tanggalSekarang)->where('status_pengiriman', 'terima')->sum('total_biaya_kurir');
 
         $jumlah_pendapatan_jual = DB::table('transaksi')
@@ -42,6 +42,7 @@ class DashboardController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->where('transaksi.status_pengiriman', '=', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereYear('transaksi.created_at', date('Y'))
             ->groupBy('bulan', 'bulan_num')
             ->orderBy('bulan_num', 'ASC')
@@ -64,6 +65,7 @@ class DashboardController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->where('transaksi.status_pengiriman', '=', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereYear('transaksi.created_at', date('Y'))
             ->groupBy('bulan', 'bulan_num')
             ->orderBy('bulan_num', 'ASC')
@@ -123,6 +125,7 @@ class DashboardController extends Controller
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
                 ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->where('detail_transaksi.cancelled', '0')
                 ->whereDate('transaksi.tanggal', '=', now()->toDateString())
                 ->groupBy('menu.id_kantin')
                 ->get();
@@ -275,6 +278,7 @@ class DashboardController extends Controller
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->where('transaksi.status_pengiriman', '=', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total');
         $sumTotalPokok = DB::table('detail_transaksi')
@@ -288,6 +292,7 @@ class DashboardController extends Controller
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->where('transaksi.status_pengiriman', '=', 'terima')
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
         $sumTotalq = DB::table('detail_transaksi')
@@ -301,6 +306,7 @@ class DashboardController extends Controller
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran", "qris")
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total');
         $sumTotalPokokq = DB::table('detail_transaksi')
@@ -314,6 +320,7 @@ class DashboardController extends Controller
             ->join('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->where('transaksi.status_pengiriman', '=', 'terima')->where("transaksi.model_pembayaran", "qris")
+            ->where('detail_transaksi.cancelled', '0')
             ->whereDate('transaksi.tanggal', '=', now()->toDateString())
             ->value('total_pokok');
         $pendapatan_seluruh = $sumTotal - $sumTotalPokok;
