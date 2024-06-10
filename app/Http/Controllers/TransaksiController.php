@@ -59,7 +59,7 @@ class TransaksiController extends Controller
         // Periksa apakah $pesanann tidak null dan detailTransaksi sudah dimuat
         if ($pesanann && $pesanann->detail_transaksi) {
             // Menghitung subtotal_harga untuk setiap menu yang dikelompokkan berdasarkan kantin
-            $subtotalPerKantin = $pesanann->detail_transaksi->groupBy('menu.id_kantin')
+            $subtotalPerKantin = $pesanann->detail_transaksi->where('cancelled', '0')->groupBy('menu.id_kantin')
                 ->map(function ($detailTransaksiGroup) {
                     return $detailTransaksiGroup->sum('subtotal_hargapokok');
                 });

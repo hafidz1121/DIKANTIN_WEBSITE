@@ -489,7 +489,7 @@ class ApiController extends Controller
                 }
             }
 
-            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->get()->toArray();
+            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
 
             foreach ($validatePesanan as $key => $value) {
                 if ($value['status_konfirm'] != null) {
@@ -776,6 +776,7 @@ class ApiController extends Controller
                     ->where('detail_transaksi.kode_tr', $kodeTransaksi)
                     ->where('menu.id_kantin', $kantin)
                     ->where('detail_transaksi.kode_menu', $kodeMenu)
+                    ->where('detail_transaksi.cancelled', '0')
                     ->first();
 
                 if (isset($statusKonfirm)) {
@@ -794,7 +795,7 @@ class ApiController extends Controller
                 }
             }
 
-            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->get()->toArray();
+            $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
 
             foreach ($validatePesanan as $key => $value) {
                 if ($value['status_konfirm'] != null) {
@@ -822,7 +823,12 @@ class ApiController extends Controller
                     'status_konfirm' => '3',
                     'status_pengiriman' => 'terima'
                 ]);
-                $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)->with('detail_transaksi', 'detail_transaksi.menu.kantin')->first();
+                $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)
+                    ->with(['detail_transaksi' => function($query) {
+                        $query->where('cancelled', '0');
+                    }, 'detail_transaksi.menu.kantin'])
+                    ->first();
+
                 foreach ($dataTransaksi->detail_transaksi as $key => $value) {
                     # code...
                     $currentCanteen = $value->menu->kantin;
@@ -833,6 +839,386 @@ class ApiController extends Controller
             return $validatePesanan;
             // return $this->sendMassage('status konfirm = 3, status pesanan = 3, status pengiriman = terima', 400, true);
         }
+    }
+    public function konfirmasiPesananNew(Request $request)
+{
+    $kode = $request->kode;
+    $kodeTransaksi = $request->kode_tr;
+
+    switch ($kode) {
+        case '0':
+            return $this->hapusTransaksi($request);
+            break;
+        case '1':
+            return $this->prosesMemasakPesanan($request);
+            break;
+        case '2':
+            return $this->selesaiMemasakPesanan($request);
+            break;
+        case '3':
+            return $this->prosesPengirimanPesanan($request);
+            break;
+        case '4':
+            return $this->selesaiPengirimanPesanan($request);
+            break;
+        case '5':
+            return $this->selesaiTransaksi($request);
+            break;
+        case '6':
+            return $this->masukPendapatan($request);
+            break;
+        default:
+            return $this->sendMassage('Kode tidak valid', 400, false);
+            break;
+    }
+}
+
+    private function hapusTransaksi($request){
+        $kodeTransaksi = $request->kode_tr;
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+
+        $statusPesanan = $transaksi->status_pesanan;
+        $statusKonfirm = $transaksi->status_konfirm;
+        $customer = $request->customer;
+
+        if ($statusKonfirm != '2' && $statusKonfirm != '3' && $statusPesanan != '2' && $statusPesanan != '3') {
+            if (isset($customer)) {
+                Transaksi::where('id_customer', $customer)->where('kode_tr', $kodeTransaksi)->delete();
+                return $this->sendMassage("Kode transaksi $kodeTransaksi telah berhasil di hapus", 200, true);
+            }
+            return $this->sendMassage("Id customer tidak valid", 400, false);
+        }
+        return $this->sendMassage('error validasi', 400, false);
+    }
+
+    private function prosesMemasakPesanan($request){
+        $kodeTransaksi = $request->kode_tr;
+        $kantin = $request->kantin;
+        $kodeMenu = $request->kode_menu;
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
+        $valid = false;
+
+        if (isset($kantin, $kodeMenu, $kodeTransaksi)) {
+            $statusKonfirm = DetailTransaksi::join('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
+                ->select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu', 'menu.id_kantin')
+                ->where('detail_transaksi.kode_tr', $kodeTransaksi)
+                ->where('menu.id_kantin', $kantin)
+                ->where('detail_transaksi.kode_menu', $kodeMenu)
+                ->first();
+
+            if (isset($statusKonfirm)) {
+                $kodeIdKantin = $statusKonfirm->id_kantin;
+                $kodeMenus = $statusKonfirm->kode_menu;
+                $status = $statusKonfirm->status_konfirm;
+
+                if ($status == "menunggu" && $kodeIdKantin == $kantin) {
+                    $konfirm_status = "memasak";
+                    DetailTransaksi::where('kode_menu', $kodeMenus)->where('kode_tr', $kodeTransaksi)->update([
+                        'status_konfirm' => $konfirm_status,
+                    ]);
+                    if (isset($transaksiCustomer->Customer->token_fcm)) {
+                        $this->service->sendNotifToSpesidicToken($transaksi->Customer->token_fcm, Notification::create("Pesanan sedang diproses", "Kantin Sedang memasak pesanan kamu"), [
+                            'kode_tr' => $kodeTransaksi,
+                        ]);
+                    } else {
+                        // user belum memiliki token
+                    }
+                    // kirim notif ke customer menjadi memasak
+                    return $this->sendMassage("Pesanan Sedang diproses", 200, true);
+                } else {
+                    return $this->sendMassage('Anda sudah memproses pesanan', 400, false);
+                }
+            }
+            return $this->sendMassage('Kode transaksi tidak sesuai', 404, false);
+        }
+
+        $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
+
+        foreach ($validatePesanan as $key => $value) {
+            if ($value['status_konfirm'] != null) {
+                if ($value['status_konfirm'] == 'memasak') {
+                    $valid = true;
+                } else {
+                    $valid = false;
+                    break;
+                }
+            } else {
+                $valid = false;
+                break;
+            }
+        }
+
+        $temp = [
+            'valid' => $valid
+        ];
+
+        array_push($validatePesanan, $temp);
+
+        if ($valid == true) {
+            Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                'status_pesanan' => '2',
+            ]);
+        }
+
+        return $validatePesanan;
+    }
+
+    private function selesaiMemasakPesanan($request){
+        $kodeTransaksi = $request->kode_tr;
+        $kantin = $request->kantin;
+        $kodeMenu = $request->kode_menu;
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
+        $valid = false;
+
+        if (isset($kantin, $kodeMenu, $kodeTransaksi)) {
+            $statusKonfirm = DetailTransaksi::join('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
+                ->select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu', 'menu.id_kantin')
+                ->where('detail_transaksi.kode_tr', $kodeTransaksi)
+                ->where('menu.id_kantin', $kantin)
+                ->where('detail_transaksi.kode_menu', $kodeMenu)
+                ->where('detail_transaksi.cancelled', '0')
+                ->first();
+
+            if (isset($statusKonfirm)) {
+                $kodeIdKantin = $statusKonfirm->id_kantin;
+                $kodeMenu = $statusKonfirm->kode_menu;
+                $status = $statusKonfirm->status_konfirm;
+
+                if ($status == "memasak" && $kodeIdKantin == $kantin) {
+                    $konfirm_status = "selesai";
+                    DetailTransaksi::where('kode_menu', $kodeMenu)->where('kode_tr', $kodeTransaksi)->update([
+                        'status_konfirm' => $konfirm_status,
+                    ]);
+                    $detailTransaksi = DetailTransaksi::where('kode_menu', $kodeMenu)->where('kode_tr', $kodeTransaksi)->get();
+                } else {
+                    return $this->sendMassage('Anda sudah memproses pesanan', 400, false);
+                }
+            }
+        }
+
+        $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
+
+        foreach ($validatePesanan as $key => $value) {
+            if ($value['status_konfirm'] != null) {
+                if ($value['status_konfirm'] == 'selesai') {
+                    $valid = true;
+                } else {
+                    $valid = false;
+                    break;
+                }
+            } else {
+                $valid = false;
+                break;
+            }
+        }
+
+        $temp = [
+            'valid' => $valid
+        ];
+
+        array_push($validatePesanan, $temp);
+
+        if ($valid == true) {
+            Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                'id_kurir' => '3219',
+                'status_pesanan' => '3',
+            ]);
+            $kurir = Kurir::find('3219');
+            if (isset($transaksiCustomer->Customer->token_fcm)) {
+                $this->service->sendNotifToSpesidicToken($transaksi->Customer->token_fcm, Notification::create("Pesanan Sudah Dimasak", "Pesananmu Sedang Menunggu Kurir mohon bersabar"), [
+                    'kode_tr' => $kodeTransaksi,
+                ]);
+            } else {
+                // user belum memiliki token
+            }
+
+            if (isset($kurir->token_fcm)) {
+                $this->service->sendNotifToSpesidicToken($kurir->token_fcm, Notification::create("Ada Pesanan", "Segera ambil pesanan kamu dan antar ke customer yaa"), [
+                    'kode_tr' => $kodeTransaksi,
+                ]);
+            }
+
+        }
+
+        return $validatePesanan;
+    }
+
+    private function prosesPengirimanPesanan($request){
+        $kurir = $request->kurir;
+        $kodeTransaksi = $request->kode_tr;
+
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
+
+        $kode_tr = $transaksi->kode_tr;
+        $statusPesanan = $transaksi->status_pesanan;
+        $statusKonfirm = $transaksi->status_konfirm;
+        $idKurir = $transaksi->id_kurir;
+
+        $idKurir2 = Kurir::select('id_kurir')->where('token', $kurir)->first(); // sementara bolo
+        $kurir2 = $idKurir2->id_kurir; // sementara bolo
+
+        if ($kode_tr == $kodeTransaksi) {
+            if ($idKurir == $kurir2 && $statusKonfirm == '1' && $statusPesanan == '3') {
+
+                Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                    'status_konfirm' => '2',
+                    'status_pengiriman' => 'kirim'
+                ]);
+
+                if (isset($transaksiCustomer->Customer->token_fcm)) {
+                    $this->service->sendNotifToSpesidicToken($transaksi->Customer->token_fcm, Notification::create("Pesanan Selesai", "Pesananmu Sedang Menunggu Kurir mohon bersabar"), [
+                        'kode_tr' => $kodeTransaksi,
+                    ]);
+                } else {
+                    // user belum memiliki token
+                }
+
+                return $this->sendMassage('Pesanan dikirim', 200, true);
+            }
+            return $this->sendMassage('Kode transaksi tidak sesuai', 400, true);
+        }
+    }
+
+    private function selesaiPengirimanPesanan($request){
+        $kurir = $request->kurir;
+        $kodeTransaksi = $request->kode_tr;
+        $kantin = $request->kantin;
+
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+
+        $transaksiCustomer = Transaksi::with('Customer')->where('kode_tr', $kodeTransaksi)->first();
+
+        $kode_tr = $transaksi->kode_tr;
+        $statusPesanan = $transaksi->status_pesanan;
+        $statusKonfirm = $transaksi->status_konfirm;
+        $idKurir = $transaksi->id_kurir;
+
+        $idKurir2 = Kurir::select('id_kurir')->where('token', $kurir)->first(); // sementara bolo
+        $kurirToken = Kurir::where('token', $kurir)->first();
+        $kurir2 = $idKurir2->id_kurir; // sementara bolo
+        $kantinData = User::where('id_kantin', $kantin)->first();
+        $totalOngkir = Kurir::select('total_biaya_kurir')->where('id_kurir', $idKurir)->first();
+
+        if ($kode_tr == $kodeTransaksi) {
+            if ($idKurir == $kurir2 && $statusKonfirm == '2' && $statusPesanan == '3') {
+                Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                    // 'status_konfirm' => '3',
+                    'status_pengiriman' => 'terima',
+                    'bukti_pengiriman' => 'Done'
+                ]);
+
+
+                if (isset($kantinData->fcm_token)) {
+                    $this->service->sendNotifToSpesidicToken($kantinData->fcm_token, Notification::create("Pesanan Diterima", "Pesananmu Sudah diterima oleh customer"), [
+                        'kode_tr' => $kodeTransaksi,
+                    ]);
+                } else {
+                    // user belum memiliki token
+                }
+                return $this->sendMassage('Pesanan diterima', 200, true);
+            }
+            return $this->sendMassage('Kode transaksi tidak sesuai', 400, true);
+        }
+    }
+
+    private function selesaiTransaksi($request){
+        $kodeTransaksi = $request->kode_tr;
+        $buktiPengiriman = $request->bukti_pengiriman;
+
+        $transaksi = Transaksi::with('detail_transaksi.Menu.Kantin')->where('kode_tr', $kodeTransaksi)->first();
+
+        $kode_tr = $transaksi->kode_tr;
+        $statusPesanan = $transaksi->status_pesanan;
+        $statusKonfirm = $transaksi->status_konfirm;
+
+        if ($kode_tr == $kodeTransaksi) {
+            if ($kode_tr == $buktiPengiriman && $statusKonfirm == '2' && $statusPesanan == '3') {
+                Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                    'status_konfirm' => '3',
+                ]);
+                return $this->sendMassage('Pesanan selesai', 200, true);
+            }
+            return $this->sendMassage('Kode transaksi tidak sesuai', 400, false);
+        }
+    }
+
+    private function masukPendapatan($request){
+        $kantin = $request->kantin;
+        $kodeMenu = $request->kode_menu;
+        $kodeTransaksi = $request->kode_tr;
+        $valid = false;
+
+        if (isset($kantin, $kodeMenu, $kodeTransaksi)) {
+            $statusKonfirm = DetailTransaksi::join('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
+                ->select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu', 'menu.id_kantin')
+                ->where('detail_transaksi.kode_tr', $kodeTransaksi)
+                ->where('menu.id_kantin', $kantin)
+                ->where('detail_transaksi.kode_menu', $kodeMenu)
+                ->where('detail_transaksi.cancelled', '0')
+                ->first();
+
+            if (isset($statusKonfirm)) {
+                $kodeIdKantin = $statusKonfirm->id_kantin;
+                $kodeMenu = $statusKonfirm->kode_menu;
+                $status = $statusKonfirm->status_konfirm;
+
+                if ($status == "memasak" && $kodeIdKantin == $kantin) {
+                    $konfirm_status = "selesai";
+                    DetailTransaksi::where('kode_menu', $kodeMenu)->where('kode_tr', $kodeTransaksi)->update([
+                        'status_konfirm' => $konfirm_status,
+                    ]);
+                } else {
+                    return $this->sendMassage('Anda sudah memproses pesanan', 400, false);
+                }
+            }
+        }
+
+        $validatePesanan = DetailTransaksi::select('detail_transaksi.status_konfirm', 'detail_transaksi.kode_menu')->where('detail_transaksi.kode_tr', $kodeTransaksi)->where('detail_transaksi.cancelled', '0')->get()->toArray();
+
+        foreach ($validatePesanan as $key => $value) {
+            if ($value['status_konfirm'] != null) {
+                if ($value['status_konfirm'] == 'selesai') {
+                    $valid = true;
+                } else {
+                    $valid = false;
+                    break;
+                }
+            } else {
+                $valid = false;
+                break;
+            }
+        }
+
+        $temp = [
+            'valid' => $valid
+        ];
+
+        array_push($validatePesanan, $temp);
+
+        if ($valid == true) {
+            Transaksi::where('kode_tr', $kodeTransaksi)->update([
+                'status_pesanan' => '3',
+                'status_konfirm' => '3',
+                'status_pengiriman' => 'terima'
+            ]);
+            $dataTransaksi = Transaksi::where('kode_tr', $kodeTransaksi)
+                ->with(['detail_transaksi' => function($query) {
+                    $query->where('cancelled', '0');
+                }, 'detail_transaksi.menu.kantin'])
+                ->first();
+
+            foreach ($dataTransaksi->detail_transaksi as $key => $value) {
+                # code...
+                $currentCanteen = $value->menu->kantin;
+                $currentCanteen->total_saldo += $value->subtotal_hargapokok;
+                $currentCanteen->save();
+            }
+        }
+        return $validatePesanan;
     }
 
     public function editCustomer(Request $request)
@@ -1014,17 +1400,19 @@ class ApiController extends Controller
                 'transaksi.status_pengiriman as status',
                 'detail_transaksi.status_konfirm as status_detail',
                 'detail_transaksi.catatan',
-                'detail_transaksi.cancelled'
+                'detail_transaksi.cancelled',
+                'detail_transaksi.created_at',
             )
-                ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
-                ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-                ->leftJoin('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
-                ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
-                ->where('kantin.id_kantin', $id_kantin)
-                ->where('transaksi.status_pengiriman', 'proses')
-                ->where('detail_transaksi.cancelled', '=', '0')
-                ->orderBy('detail_transaksi.created_at', 'DESC')
-                ->get();
+            ->leftJoin('customer', 'transaksi.id_customer', '=', 'customer.id_customer')
+            ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
+            ->leftJoin('menu', 'detail_transaksi.kode_menu', '=', 'menu.id_menu')
+            ->leftJoin('kantin', 'menu.id_kantin', '=', 'kantin.id_kantin')
+            ->where('kantin.id_kantin', $id_kantin)
+            ->where('transaksi.status_pengiriman', 'proses')
+            ->where('detail_transaksi.cancelled', '=', '0')
+            ->distinct()
+            ->orderBy('detail_transaksi.created_at', 'DESC')
+            ->get();
 
             // Konversi data menjadi format JSON dan kembalikan
             return $this->sendMassage($dataList, 200, true);
@@ -1195,7 +1583,9 @@ class ApiController extends Controller
 
     public function getTransactionById($id)
     {
-        $transaksi_online = Transaksi::with(['detail_transaksi', 'Customer', 'detail_transaksi.menu'])->where('id_kurir', null)->where("no_meja", "=", null)->where("status_konfirm", null)->where("status_pesanan", null)
+        $transaksi_online = Transaksi::with(['detail_transaksi' => function ($query) {
+        $query->where('cancelled', '0');
+    }, 'Customer', 'detail_transaksi.menu'])->where('id_kurir', null)->where("no_meja", "=", null)->where("status_konfirm", null)->where("status_pesanan", null)
             ->where('kode_tr', $id)
             ->groupBy('kode_tr')
             ->orderBy('created_at', 'desc')
@@ -1247,7 +1637,9 @@ class ApiController extends Controller
             }
         }
         unset($data['_token']);
-        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->with('detail_transaksi', 'detail_transaksi.Menu', 'detail_transaksi.Menu.kantin')->first();
+        $transaksi = Transaksi::where('kode_tr', $data['kode_tr'])->with(['detail_transaksi' => function($query) {
+            $query->where('cancelled', '0');
+        }, 'detail_transaksi.Menu', 'detail_transaksi.Menu.kantin'])->first();
 
 
 

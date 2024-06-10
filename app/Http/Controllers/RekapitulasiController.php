@@ -48,6 +48,7 @@ class RekapitulasiController extends Controller
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
                 ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->where('cancelled', '0')
                 ->whereDate('transaksi.tanggal', '=', now()->toDateString())
                 ->groupBy('menu.id_kantin')->orderBy('kantin.id_kantin', 'asc')
                 ->get();
@@ -89,7 +90,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0');
 
 
         $jumlah = $jumlahQuery
@@ -100,11 +101,13 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')
+            ->where('cancelled', '0');
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')
+            ->where('cancelled', '0');
 
         $sumTotal = $sumTotalQuery
             ->selectRaw('SUM(if(
@@ -152,6 +155,7 @@ class RekapitulasiController extends Controller
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
                 ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->where('cancelled', '0')
                 ->whereBetween('transaksi.tanggal', [$tglMulai, $tglSelesai])
                 ->groupBy('menu.id_kantin')->orderBy('kantin.id_kantin', 'asc')
                 ->get();
@@ -216,7 +220,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0');
 
         if ($tglMulai === $tglSelesai) {
             $jumlahQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -231,7 +235,7 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
         if ($tglMulai === $tglSelesai) {
             $sumTotalQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -247,7 +251,7 @@ class RekapitulasiController extends Controller
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
         if ($tglMulai === $tglSelesai) {
             $sumTotalPokokQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -292,7 +296,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
         if ($tglMulai === $tglSelesai) {
             $dataQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -324,7 +328,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
         if ($tglMulai === $tglSelesai) {
             $jumlahQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -339,7 +343,7 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
         if ($tglMulai === $tglSelesai) {
             $sumTotalQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -355,7 +359,7 @@ class RekapitulasiController extends Controller
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
         if ($tglMulai === $tglSelesai) {
             $sumTotalPokokQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -399,7 +403,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin)->where('cancelled', '0');
 
 
 
@@ -430,7 +434,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where("kantin.id_kantin",$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where("kantin.id_kantin",$id_kantin)->where('detail_transaksi.cancelled', '0');
 
 
         $jumlah = $jumlahQuery
@@ -441,11 +445,11 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin)->where('cancelled', '0');
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin)->where('cancelled', '0');;
 
         $sumTotal = $sumTotalQuery
             ->selectRaw('SUM(if(
@@ -503,6 +507,7 @@ class RekapitulasiController extends Controller
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
                 ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->where('cancelled', '0')
                 ->whereBetween('transaksi.tanggal', [$tglMulai, $tglSelesai])
                 ->groupBy('menu.id_kantin')->orderBy('kantin.id_kantin', 'asc')
                 ->get();
@@ -513,7 +518,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0');
 
         if ($tglMulai === $tglSelesai) {
             $jumlahQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -528,7 +533,7 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
         if ($tglMulai === $tglSelesai) {
             $sumTotalQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -544,7 +549,7 @@ class RekapitulasiController extends Controller
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
         if ($tglMulai === $tglSelesai) {
             $sumTotalPokokQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -603,6 +608,7 @@ class RekapitulasiController extends Controller
                 ->join('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
                 ->join('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
                 ->where('transaksi.status_pengiriman', '=', 'terima')
+                ->where('cancelled', '0')
                 ->whereDate('transaksi.tanggal', '=', now()->toDateString())
                 ->groupBy('menu.id_kantin')->orderBy('kantin.id_kantin', 'asc')
                 ->get();
@@ -644,7 +650,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0');
 
 
         $jumlah = $jumlahQuery
@@ -655,11 +661,11 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima');
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0');
 
         $sumTotal = $sumTotalQuery
             ->selectRaw('SUM(if(
@@ -704,7 +710,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
         if ($tglMulai === $tglSelesai) {
             $dataQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -736,7 +742,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
         if ($tglMulai === $tglSelesai) {
             $jumlahQuery->whereDate('detail_transaksi.created_at', $tglMulai);
@@ -751,7 +757,7 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
         if ($tglMulai === $tglSelesai) {
             $sumTotalQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -767,7 +773,7 @@ class RekapitulasiController extends Controller
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
         if ($tglMulai === $tglSelesai) {
             $sumTotalPokokQuery->whereDate('detail_transaksi.created_at', $tglMulai);
         } else {
@@ -809,7 +815,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
 
 
@@ -840,7 +846,7 @@ class RekapitulasiController extends Controller
             ->leftJoin('detail_transaksi', 'transaksi.kode_tr', '=', 'detail_transaksi.kode_tr')
             ->leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('detail_transaksi.cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
 
         $jumlah = $jumlahQuery
@@ -851,11 +857,11 @@ class RekapitulasiController extends Controller
         $sumTotalQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
         $sumTotalPokokQuery = DetailTransaksi::leftJoin('menu', 'menu.id_menu', '=', 'detail_transaksi.kode_menu')
             ->leftJoin('kantin', 'kantin.id_kantin', '=', 'menu.id_kantin')
             ->leftJoin('transaksi', 'transaksi.kode_tr', "=", 'detail_transaksi.kode_tr')->whereDate('transaksi.created_at', now()->toDateString())
-            ->where('transaksi.status_pengiriman', 'terima')->where('kantin.id_kantin',$id_kantin);
+            ->where('transaksi.status_pengiriman', 'terima')->where('cancelled', '0')->where('kantin.id_kantin',$id_kantin);
 
         $sumTotal = $sumTotalQuery
             ->selectRaw('SUM(if(

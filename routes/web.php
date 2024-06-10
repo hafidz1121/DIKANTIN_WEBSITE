@@ -23,6 +23,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SuccesController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MobileAppController;
 use App\Http\Middleware\KasirMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -166,6 +167,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get("/keuangan/kurir/{id}/history/{start}/{end}", [KeuanganController::class, "procesHistoryKurir"]);
     Route::post("/keuangan/history/kantin/export", [KeuanganController::class, "exportHistoryKantin"])->name("export-kantin");
     Route::post("/keuangan/history/kurir/export", [KeuanganController::class, 'exportHistoryKurir'])->name('export-kurir');
+    Route::resource('mobileapp', MobileAppController::class);
 
 
 Route::get('/kurirr', [LaporanKurirController::class, 'index']);

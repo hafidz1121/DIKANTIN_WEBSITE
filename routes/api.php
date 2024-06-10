@@ -83,15 +83,15 @@ Route::prefix('transaction')->group(function () {
     Route::post('/OnlineDitempat', [ApiTransaction::class, 'transaksiCustomerOnlineDiTempat']);
 
     // Button Request Pesanan
-    Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesanan']);
+    Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesananNew']);
 
     // Button Request Transaksi terbaru
     Route::post('/kodeTrToQrCode', [ApiTransaction::class, 'selectKodeTr']);
 
-    // Select Hours Now 
+    // Select Hours Now
     Route::post('/setOperationHour', [ApiController::class, 'operationalHour']);
 
-    // cancelled 
+    // cancelled
     // Route::get('/cancelled', [ApiTransaction::class, 'cancelledTransaksi']);
 
     // List Pesanan
@@ -227,12 +227,12 @@ Route::prefix('/v2/transaction')->group(function () {
     Route::post('/OnlineDitempat', [ApiTransaction::class, 'transaksiCustomerOnlineDiTempat']);
 
     // Button Request Pesanan
-    Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesanan']);
+    Route::post('/konfirmasiPesanan', [ApiController::class, 'konfirmasiPesananNew']);
 
     // Button Request Transaksi terbaru
     Route::post('/kodeTrToQrCode', [ApiTransaction::class, 'selectKodeTr']);
 
-    // Select Hours Now 
+    // Select Hours Now
     Route::post('/setOperationHour', [ApiController::class, 'operationalHour']);
 
     // List Pesanan
