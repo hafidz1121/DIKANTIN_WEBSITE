@@ -6,8 +6,7 @@ use App\Http\Controllers\API\ApiDikantinOld;
 use App\Http\Controllers\API\ApiMenuController;
 
 use App\Http\Controllers\API\ApiTransaction;
-
-
+use App\Http\Controllers\API\SearchController;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Middleware\ApiKeyMiddleware;
@@ -318,7 +317,5 @@ Route::prefix("v2")->group(function () {
 
 
 // version
-Route::get("/version"  , [APiController::class , "getLastVersion"]);
-
-
-
+Route::get("/version", [APiController::class, "getLastVersion"]);
+Route::post('/searchFrequency', [SearchController::class, 'updateSearchFrequency']);
