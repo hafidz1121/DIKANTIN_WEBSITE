@@ -6,6 +6,7 @@ use App\Models\Kantin;
 use Http;
 use App\Models\Menu;
 use App\Models\User;
+use App\Models\Conversation;
 use App\Models\VersionMobile;
 use App\Models\Kurir;
 use App\Mail\VerifMail;
@@ -27,6 +28,7 @@ use App\Models\Gedung;
 use App\Models\JadwalLiburKantin;
 use App\Service\NotificationService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Kreait\Firebase\Messaging\Notification;
 
@@ -1057,6 +1059,13 @@ class ApiController extends Controller
         $statusPesanan = $transaksi->status_pesanan;
         $statusKonfirm = $transaksi->status_konfirm;
         $idKurir = $transaksi->id_kurir;
+
+        $data = Conversation::create([
+            "id_transaksi" => $kodeTransaksi,
+            "id_customer" => $transaksi->id_customer,
+            "id_partisipan" => $idKurir,
+            "tipe_partisipan" => "kurir" 
+        ]);
 
         $idKurir2 = Kurir::select('id_kurir')->where('token', $kurir)->first(); // sementara bolo
         $kurir2 = $idKurir2->id_kurir; // sementara bolo

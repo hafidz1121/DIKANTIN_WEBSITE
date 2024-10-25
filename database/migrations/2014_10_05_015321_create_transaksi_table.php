@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('transaksi', function (Blueprint $table) {
-            $table->string('kode_tr', 9)->primary();
+            $table->string('kode_tr', 20)->primary();
             $table->enum('status_konfirm', ['1', '2', '3']);
             $table->enum('status_pesanan', ['1', '2', '3']);
             $table->dateTime('tanggal');
