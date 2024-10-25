@@ -46,7 +46,7 @@ jobs:
         cd ~/dikantin-web
         pwd
         git pull origin staging
-        docker compose -f docker-compose.staging.yml restart
+        # docker compose -f docker-compose.staging.yml restart
 
 
 
