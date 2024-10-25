@@ -11,7 +11,8 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('detail_transaksi', function (Blueprint $table) {
-            $table->string('kode_tr', 9);
+            
+            $table->string('kode_tr', 20);
             $table->integer('QTY');
         
             $table->integer('subtotal_bayar');

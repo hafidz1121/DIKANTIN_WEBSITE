@@ -6,6 +6,7 @@ use App\Http\Controllers\API\ApiDikantinOld;
 use App\Http\Controllers\API\ApiMenuController;
 
 use App\Http\Controllers\API\ApiTransaction;
+use App\Http\Controllers\API\ChatController;
 use App\Http\Controllers\API\SearchController;
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\PenjualanController;
@@ -102,7 +103,7 @@ Route::prefix('transaction')->group(function () {
     Route::get('/konfirmasi', [ApiTransaction::class, 'pesananKonfirmasi']);
     Route::get('/riwayatTransaction', [ApiTransaction::class, 'riwayatCustomer']);
     Route::get('/riwayatKurir', [ApiTransaction::class, 'riwayatPesananKurir']);
-
+    
     // list Orders Kantin and History Knatin
     Route::post('/listOrderKantin', [ApiController::class, 'listOrdersKantin']);
     Route::get('/riwayatKantin', [ApiDikantinOld::class, 'riwayatKantin']);
@@ -110,6 +111,11 @@ Route::prefix('transaction')->group(function () {
     Route::get('/RHP', [ApiDikantinOld::class, 'rekapHarianPerbarang']);
 });
 
+//Chat Route
+Route::post('/getid', [ChatController::class, 'getIdChat']);
+Route::post('/getidkurir', [ChatController::class, 'getIdChatKurir']);
+Route::get('/getallmessage/{id}', [ChatController::class, 'getAllMessage']);
+Route::post('/sendmessage', [ChatController::class, 'SendMessage']);
 // List Riwayat Kantin
 Route::post('/api-riwayat', [ApiDikantinOld::class, 'api_riwayat']);
 
