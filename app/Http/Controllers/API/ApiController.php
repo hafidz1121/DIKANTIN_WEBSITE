@@ -1705,7 +1705,7 @@ class ApiController extends Controller
         ->whereDate('tanggal_akhir', '>=', $tanggalSekarang)
         ->first();
 
-        if (($dataJadwal)||($dataJadwal!= null)) {
+        if (($dataJadwal)||($dataJadwal!= null) && env('APP_ENV') == "production") {
 
 
 
@@ -1715,13 +1715,13 @@ class ApiController extends Controller
                 'code' => 400
             ], 400);
 
-        }elseif ($tanggalSekarangg->isWeekend()) {
+        }elseif ($tanggalSekarangg->isWeekend() && env('APP_ENV') == "production") {
             return response()->json([
                 'data' => 'Tidak Dapat memesan,Dikarnakan Weekend',
                 'message' => 'not success fetch data',
                 'code' => 400
             ], 400);
-        }elseif ($now->between($sevenAM, $threePM)) {
+        }elseif ($now->between($sevenAM, $threePM) || env('APP_ENV') == "local") {
 
             return response()->json([
                 'data' => 'Di Jam Operasional',

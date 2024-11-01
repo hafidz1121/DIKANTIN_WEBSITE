@@ -52,7 +52,7 @@ class PenjualanController extends Controller
 
     public function index()
     {
-        $penjualan = Transaksi::all();
+        // $penjualan = Transaksi::all();
         return view('dashboard.penjualan.index', [
             'title' => 'penjualan',
             'penjualan' => $penjualan
