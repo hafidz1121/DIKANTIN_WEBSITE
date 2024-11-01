@@ -239,7 +239,7 @@ class ApiTransaction extends Controller
         try {
             $now = Carbon::now();
             $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
-            if ($now->isAfter($threePM)) {
+            if ($now->isAfter($threePM) && env('APP_ENV') == "production") {
                 return response()->json("Batas Pelayanan Transaksi adalah Jam 7 pagi hingga Jam 3 sore", 400);
             }
 
