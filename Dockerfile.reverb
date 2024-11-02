@@ -8,6 +8,10 @@ RUN docker-php-ext-configure pcntl --enable-pcntl
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+WORKDIR /var/www/html
+
+COPY . /var/www/html
+
 RUN composer install --optimize-autoloader --no-dev
 
 RUN php artisan config:cache
@@ -17,7 +21,7 @@ RUN php artisan event:cache
 
 RUN chmod -R 777 storage bootstrap/cache
 
-CMD php artisan reverb:start
+CMD php artisan reverb:start --debug
 
 # docker build -t dikantin-staging-reverb -f Dockerfile.reverb .
 
