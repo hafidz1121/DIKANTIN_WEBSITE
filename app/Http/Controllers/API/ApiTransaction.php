@@ -235,7 +235,7 @@ class ApiTransaction extends Controller
     // List Pesanan Pada Setiap Customer
     public function transaksiCustomer(Request $request)
     {
-
+        
         try {
             $now = Carbon::now();
             $threePM = $now->copy()->setHour(15)->setMinute(0)->setSecond(0);
@@ -244,6 +244,7 @@ class ApiTransaction extends Controller
             }
 
             $dataDetailOrderan = $request->detail_orderan;
+            Log::info('dataa', $dataDetailOrderan);
             $token = $request->bearerToken();
             $user = Customer::where('token', $token)->first();
             $customer = $user->id_customer;
@@ -270,11 +271,11 @@ class ApiTransaction extends Controller
             $Transaksi->total_bayar = $dataDetailOrderan['total_bayar'];
             $Transaksi->total_harga = $dataDetailOrderan['total_harga'];
             $Transaksi->kembalian = $dataDetailOrderan['kembalian'];
+            $Transaksi->total_biaya_kurir = $dataDetailOrderan['biaya_kirim'];
             $Transaksi->status_pengiriman = "proses";
             // $Transaksi->bukti_pengiriman = $dataDetailOrderan['bukti_pengiriman'];
             $Transaksi->no_meja = 0;
             $Transaksi->model_pembayaran = $dataDetailOrderan['model_pembayaran'];
-            $Transaksi->total_biaya_kurir = $totalOngkir->total_biaya_kurir; // set 300 pada setiap 1 transaksi online
             $Transaksi->expired_at = now()->addMinutes(1);
             $Transaksi->save();
 
@@ -452,7 +453,7 @@ class ApiTransaction extends Controller
             ->where('id_customer', $user->id_customer)
             ->where('status_pengiriman', 'proses')
             ->orderBy('created_at', 'desc')
-            ->get();Log::info("dataaa", [$transaksi]);
+            ->get();
 
         // $transaksiCancelled = DetailTransaksi::whereHas('transaksi', function($query) use ($user) {
         //     $query->where('id_customer', $user->id_customer)

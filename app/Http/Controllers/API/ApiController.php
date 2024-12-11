@@ -41,7 +41,7 @@ class ApiController extends Controller
     public function __construct()
     {
         $this->verifMail = new VerifMail();
-        // $this->service = new NotificationService();
+        $this->service = new NotificationService();
     }
 
     // Controller Login
@@ -164,8 +164,6 @@ class ApiController extends Controller
                 }
 
             }
-
-
         }
 
     }
