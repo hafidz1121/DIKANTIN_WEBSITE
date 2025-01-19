@@ -1,0 +1,36 @@
+FROM php:8.2-fpm-alpine
+
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+RUN apk update && apk add --no-cache libpng-dev libzip-dev zlib-dev
+RUN docker-php-ext-install pdo pdo_mysql gd zip pcntl
+RUN docker-php-ext-configure pcntl --enable-pcntl
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY . /var/www/html
+
+RUN composer install --optimize-autoloader --no-dev
+
+RUN php artisan config:cache
+RUN php artisan route:cache
+RUN php artisan view:cache
+RUN php artisan event:cache
+
+RUN chmod -R 777 storage bootstrap/cache
+
+CMD php artisan reverb:start --debug
+
+# docker build -t dikantin-staging-reverb -f Dockerfile.reverb .
+
+# docker run -d \
+#   --name dikantin-staging-reverb \
+#   --restart unless-stopped \
+#   -v dikantin-staging-reverb:/var/www/html \
+#   -p 8082:8080 \
+#   --network dikantin_staging_network \
+#   dikantin-staging-reverb
+
+# docker volume create dikantin-staging-reverb

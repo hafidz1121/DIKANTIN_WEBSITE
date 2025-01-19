@@ -9,13 +9,13 @@ class Kantin extends Model
 {
     use HasFactory;
     protected $table = 'kantin';
-    protected $primaryKey = 'id_kantin';
+    protected $primaryKey = 'id';
     public $incrementing = true;
     public $timestamps = true;
     protected $quarded = [];
     // protected $fillable = 'nama';
 
-    protected $fillable = ['nama', 'id_kantin', 'total_saldo'];
+    protected $fillable = ['nama', 'id', 'total_saldo'];
 
     public function infoKantin()
     {

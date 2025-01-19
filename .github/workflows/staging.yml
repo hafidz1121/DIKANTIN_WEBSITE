@@ -10,7 +10,7 @@ jobs:
     steps:
     - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
       with:
-        php-version: '8.1'
+        php-version: '8.2'
     - uses: actions/checkout@v4
     - name: Copy .env
       run: php -r "file_exists('.env') || copy('.env.example', '.env');"
@@ -46,7 +46,7 @@ jobs:
         cd ~/dikantin-web
         pwd
         git pull origin staging
-        docker compose -f docker-compose.staging.yml restart
+        # docker compose -f docker-compose.staging.yml restart
 
 
 

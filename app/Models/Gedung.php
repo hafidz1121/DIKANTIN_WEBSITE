@@ -9,10 +9,9 @@ class Gedung extends Model
 {
     use HasFactory;
     protected $table = 'gedung';
-    protected $primaryKey = 'id_gedung';
+    protected $primaryKey = 'id';
     public $incrementing = true;
     public $timestamps = true;
     protected $quarded = [];
-    protected $guarded = ["id_gedung"];
     protected $fillable = ["nama_gedung","lattitude","longtitude",'created_at', 'updated_at'];
 }
