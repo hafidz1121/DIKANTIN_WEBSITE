@@ -137,19 +137,19 @@ class KeuanganController extends Controller
 
     public function berikanDanaKantin(Request $request)
     {
+        $kantin = Kantin::find($request->input('id_kantin'));
 
-        if ($request->input('total_saldo') == 0) {
+        if ($kantin->total_saldo == 0) {
             Alert::error('Peringatan', 'Saldo Tidak Mencukupi');
             return back();
         }
         try {
             //code...
             DB::beginTransaction();
-            $kantin = Kantin::find($request->input('id_kantin'));
             if (isset($kantin)) {
                 $dateCreated = History::create([
-                    'id_kantin' => $request->input('id_kantin'),
-                    'total_penarikan' => $request->input('total_saldo'),
+                    'id_kantin' => $kantin->id_kantin,
+                    'total_penarikan' => $kantin->total_saldo,
                     'kode_penarikan' => 'TRK' . rand(10000, 99999)
                 ]);
                 $kantin->total_saldo = 0;
@@ -167,25 +167,25 @@ class KeuanganController extends Controller
 
     public function berikanDanaKurir(Request $request)
     {
-        if ($request->input('total_saldo') == 0) {
+        $kurir = Kurir::find($request->input('id_kurir'));
+        if ($kurir->total_saldo == 0) {
             Alert::error('Peringatan', 'Saldo Tidak Mencukupi');
             return back();
         }
         try {
             //code...
             DB::beginTransaction();
-            $kantin = Kurir::find($request->input('id_kurir'));
 
-            if (isset($kantin)) {
+            if (isset($kurir)) {
                 $dateCreated = History::create([
-                    'id_kurir' => $request->input('id_kurir'),
-                    'total_penarikan' => $request->input('total_saldo'),
+                    'id_kurir' => $kurir->id_kurir,
+                    'total_penarikan' => $kurir->total_saldo,
                     'kode_penarikan' => 'TRK' . rand(10000, 99999)
                 ]);
-                $kantin->total_saldo = 0; // set saldo to 0 again
-                $kantin->save();
+                $kurir->total_saldo = 0; // set saldo to 0 again
+                $kurir->save();
                 DB::commit();
-                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan, 'total' => $dateCreated->total_penarikan, 'nama' => $kantin->nama]);
+                return view('exports.penarikan-saldo', ['kode_penarikan' => $dateCreated->kode_penarikan, 'total' => $dateCreated->total_penarikan, 'nama' => $kurir->nama]);
             }
             return back()->withErrors('Kurir tidak ditemukan');
         } catch (\Throwable $th) {
