@@ -9,7 +9,7 @@ class Kantin extends Model
 {
     use HasFactory;
     protected $table = 'kantin';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_kantin';
     public $incrementing = true;
     public $timestamps = true;
     protected $quarded = [];

@@ -30,7 +30,7 @@ class TransaksiController extends Controller
             ->orderBy('tanggal', 'desc')
             ->where("tanggal", 'LIKE', '%' . "$keyword" . '%')
             ->orWhere("kode_tr", 'LIKE', '%' . "$keyword" . '%')
-             ->orWhere("total_bayar", 'LIKE', '%' . "$keyword" . '%')
+            ->orWhere("total_bayar", 'LIKE', '%' . "$keyword" . '%')
             ->paginate($limit);
 
         // return $transaksi;
