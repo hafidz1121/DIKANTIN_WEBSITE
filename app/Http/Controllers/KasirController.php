@@ -30,7 +30,7 @@ class KasirController extends Controller
         // $menu = Menu::orderBy('id_kantin', 'asc')->get();
 
         return view('dashboard.kasir', [
-            'title' => 'kasir',
+            'title' =>  'kasir',
             'customer' => $customer,
             'penjualan' => $penjualan,
             'kantin' => $kantin,
